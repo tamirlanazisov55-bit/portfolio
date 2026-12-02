@@ -790,6 +790,9 @@ button {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-gap-sm);
+  /* Табличные цифры: иначе ширина часов меняется каждую секунду
+     (52.38 -> 50.91 px) и строка «Saransk, Russia 6:42:07 PM» дрожит. */
+  font-variant-numeric: tabular-nums;
 }
 
 .about-dropdown {
