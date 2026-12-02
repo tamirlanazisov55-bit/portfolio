@@ -49,8 +49,8 @@ const footerArtifactImages = new Map();
 const isHomePage = location.pathname.endsWith("/") || location.pathname.endsWith("/index.html");
 const languageStorageKey = "portfolio-language";
 
-function getFooterArtifactSrc(artifactNumber) {
-  return `./assets/footer-artifacts/artifact-${String(artifactNumber).padStart(2, "0")}.png`;
+function getFooterArtifactSrc(artifactNumber, extension = "webp") {
+  return `./assets/footer-artifacts/artifact-${String(artifactNumber).padStart(2, "0")}.${extension}`;
 }
 
 function preloadFooterArtifacts() {
@@ -58,6 +58,12 @@ function preloadFooterArtifacts() {
     const image = document.createElement("img");
     image.decoding = "async";
     image.loading = "eager";
+    // WebP весит в разы меньше PNG; на древних браузерах откатываемся на PNG.
+    image.addEventListener("error", () => {
+      if (image.dataset.fallbackApplied) return;
+      image.dataset.fallbackApplied = "1";
+      image.src = getFooterArtifactSrc(index, "png");
+    });
     image.src = getFooterArtifactSrc(index);
     footerArtifactImages.set(index, image);
   }
@@ -1146,7 +1152,10 @@ function createFooterArtifact(event) {
   artifact.style.zIndex = String((footerArtifactIndex % 5) + 1);
 
   const image = document.createElement("img");
-  image.src = getFooterArtifactSrc(artifactNumber);
+  // Берём уже прогретый и проверенный на загрузку источник (webp либо png-фолбэк).
+  image.src =
+    footerArtifactImages.get(artifactNumber)?.getAttribute("src") ||
+    getFooterArtifactSrc(artifactNumber);
   image.alt = "";
   image.decoding = "async";
   image.draggable = false;
