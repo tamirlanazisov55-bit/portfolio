@@ -171,16 +171,20 @@ button {
   font-kerning: none;
 }
 
+/* Портрет (.portrait-stage) — позиционированный слой, поэтому рисуется выше
+   статичных соседей и своим затуханием перекрывал заголовок героя.
+   Пока буквы были отдельными слоями, они случайно оказывались сверху. */
+.intro > .soft-blur-text {
+  position: relative;
+  z-index: 3;
+}
+
 .soft-blur-char {
   display: inline-block;
   opacity: 0;
   filter: blur(6px);
   transform: translate3d(0, 16px, 0);
   will-change: opacity, filter, transform;
-}
-
-.soft-blur-space {
-  width: 0.28em;
 }
 
 .soft-blur-text.is-visible .soft-blur-char {

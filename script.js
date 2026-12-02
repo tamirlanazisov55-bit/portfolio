@@ -189,11 +189,18 @@ function renderSoftBlurText(element, value = element.textContent) {
   element.setAttribute("aria-label", text);
 
   Array.from(text).forEach((char, index) => {
+    // Пробел оставляем обычным текстом: у него та же ширина, что и в обычной строке,
+    // поэтому после анимации текст не «прыгает» при сборке обратно.
+    if (char === " ") {
+      fragment.append(document.createTextNode(" "));
+      return;
+    }
+
     const span = document.createElement("span");
-    span.className = char === " " ? "soft-blur-char soft-blur-space" : "soft-blur-char";
+    span.className = "soft-blur-char";
     span.style.setProperty("--soft-blur-index", index);
     span.setAttribute("aria-hidden", "true");
-    span.textContent = char === " " ? "\u00a0" : char;
+    span.textContent = char;
     fragment.append(span);
   });
 
@@ -203,7 +210,13 @@ function renderSoftBlurText(element, value = element.textContent) {
 
 function setElementText(element, value) {
   if (element.matches("[data-soft-blur]")) {
+    const pending = softBlurSettleTimers.get(element);
+    if (pending) {
+      clearTimeout(pending);
+      softBlurSettleTimers.delete(element);
+    }
     element.classList.remove("is-visible");
+    delete element.dataset.softBlurSettled;
     renderSoftBlurText(element, value);
     return;
   }
@@ -211,11 +224,64 @@ function setElementText(element, value) {
   element.textContent = value;
 }
 
+const softBlurSettleTimers = new WeakMap();
+
+function motionMs(name, fallback) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const value = parseFloat(raw);
+  if (!Number.isFinite(value)) return fallback;
+  return raw.endsWith("ms") ? value : value * 1000;
+}
+
+/**
+ * Собирает разбитый на буквы текст обратно в обычный.
+ *
+ * Пока текст разбит, каждая буква — отдельный inline-block со своим
+ * filter/transform, а значит и со своим слоем растеризации: сглаживание
+ * у букв получается разным и слово выглядит будто набранным вразнобой.
+ * Анимация нужна только в момент появления, после неё возвращаем нормальный текст.
+ */
+function settleSoftBlurText(element) {
+  const timer = softBlurSettleTimers.get(element);
+  if (timer) {
+    clearTimeout(timer);
+    softBlurSettleTimers.delete(element);
+  }
+  if (!element.querySelector(".soft-blur-char")) return;
+
+  const label = element.getAttribute("aria-label");
+  if (!label) return;
+
+  element.classList.remove("is-visible");
+  element.textContent = label;
+  element.dataset.softBlurSettled = "1";
+}
+
 function startSoftBlurText(element) {
   element.classList.remove("is-visible");
+  delete element.dataset.softBlurSettled;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   requestAnimationFrame(() => {
     element.classList.add("is-visible");
+
+    if (reducedMotion) {
+      settleSoftBlurText(element);
+      return;
+    }
+
+    const chars = element.querySelectorAll(".soft-blur-char").length;
+    const stagger = motionMs("--motion-soft-blur-stagger", 15);
+    const duration = motionMs("--motion-soft-blur", 900);
+    const settleAt = Math.max(0, chars - 1) * stagger + duration + 80;
+
+    const previous = softBlurSettleTimers.get(element);
+    if (previous) clearTimeout(previous);
+    softBlurSettleTimers.set(
+      element,
+      window.setTimeout(() => settleSoftBlurText(element), settleAt),
+    );
   });
 }
 
