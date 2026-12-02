@@ -1,3 +1,15 @@
+/* Inter — настоящий файл, а не только имя в стеке.
+   Без него Windows рисовал Segoe UI, а Mac — SF Pro: разная ширина,
+   разный кернинг и «буквы вразнобой» на крупных размерах.
+   Subset: латиница + кириллица + типографика, вариативные оси opsz/wght. */
+@font-face {
+  font-family: "Inter";
+  src: url("./assets/fonts/inter-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --space-0: 0px;
   --space-050: 4px;
@@ -168,7 +180,8 @@ button {
 }
 
 .soft-blur-text {
-  font-kerning: none;
+  /* Кернинг не отключаем: пока буквы разбиты на слои он всё равно не работает,
+     а после сборки текста должен вернуться нормальный. */
 }
 
 /* Портрет (.portrait-stage) — позиционированный слой, поэтому рисуется выше
