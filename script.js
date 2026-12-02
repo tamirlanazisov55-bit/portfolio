@@ -25,11 +25,6 @@ const aboutCloseMotionMs = 700;
 const workMetaMotionMs = 1800;
 const workSnapDelayMs = 130;
 const workSnapMotionMs = 520;
-const displayReferenceWidth = 1440;
-const displayReferenceHeight = 810;
-const displayMaxScale = 1.5;
-const heroWideOffsetMinWidth = 1920;
-const heroWideOffsetMinHeight = 1080;
 const footerArtifactCount = 34;
 const footerArtifactMaxActive = 7;
 const footerArtifactIntervalMs = 180;
@@ -71,36 +66,18 @@ function preloadFooterArtifacts() {
 
 preloadFooterArtifacts();
 
+// Масштаб интерфейса считается в scale.js (грузится первым, до стилей):
+// там же мягкая кривая роста и параметр ?scale= для проверки на конкретном мониторе.
 function getDisplayScale() {
-  return Math.max(
-    1,
-    Math.min(window.innerWidth / displayReferenceWidth, window.innerHeight / displayReferenceHeight, displayMaxScale),
-  );
-}
-
-function isWideHeroViewport() {
-  const screenWidth = window.screen?.width;
-  const screenHeight = window.screen?.height;
-
-  return (
-    Boolean(screenWidth && screenHeight) &&
-    window.innerWidth > heroWideOffsetMinWidth &&
-    window.innerHeight > heroWideOffsetMinHeight &&
-    screenWidth > heroWideOffsetMinWidth &&
-    screenHeight > heroWideOffsetMinHeight
-  );
+  return window.portfolioScale ? window.portfolioScale.compute() : 1;
 }
 
 function updateDisplayScale() {
-  const scale = getDisplayScale();
-  const shouldOffsetHero = isWideHeroViewport();
-  document.documentElement.style.setProperty("--display-scale", scale.toFixed(4));
-  document.documentElement.style.setProperty("--hero-top", shouldOffsetHero ? "50%" : `${181 * scale}px`);
-  document.documentElement.style.setProperty("--hero-translate-y", shouldOffsetHero ? "-50%" : "0px");
-  document.documentElement.style.setProperty("--hero-transform-origin", shouldOffsetHero ? "center" : "top center");
-  document.documentElement.style.setProperty("--work-card-width-scaled", `${796 * scale}px`);
-  document.documentElement.style.setProperty("--work-card-height-scaled", `${450 * scale}px`);
-  document.documentElement.style.setProperty("--work-card-gap-scaled", `${10 * scale}px`);
+  if (window.portfolioScale) {
+    window.portfolioScale.apply();
+    return;
+  }
+  document.documentElement.style.setProperty("--display-scale", "1");
 }
 
 updateDisplayScale();
