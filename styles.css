@@ -1,7 +1,16 @@
-/* Inter — настоящий файл, а не только имя в стеке.
-   Без него Windows рисовал Segoe UI, а Mac — SF Pro: разная ширина,
-   разный кернинг и «буквы вразнобой» на крупных размерах.
-   Subset: латиница + кириллица + типографика, вариативные оси opsz/wght. */
+/* Allo — основная гарнитура сайта (OFL, Джош Пакетт).
+   Три оси: wght 100-900, opsz 9-32; ось ROND зафиксирована на дефолте 50,
+   поэтому в файле её нет. Subset: латиница + кириллица + типографика. */
+@font-face {
+  font-family: "Allo";
+  src: url("./assets/fonts/allo-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Inter остаётся запасным: он близок по метрикам (Allo сделан на его основе),
+   поэтому редкий непокрытый глиф не выбьется из общего вида. */
 @font-face {
   font-family: "Inter";
   src: url("./assets/fonts/inter-var.woff2") format("woff2");
@@ -72,7 +81,7 @@
   --about-dropdown-scale: var(--display-scale);
   --about-dropdown-x: -50%;
   --about-dropdown-top: calc(73px * var(--display-scale));
-  --font-main: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-main: Allo, Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-medium: 500;
 
   --type-button-size: 14px;
