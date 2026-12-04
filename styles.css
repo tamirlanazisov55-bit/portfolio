@@ -99,7 +99,7 @@
 
   --type-body-l-size: 23px;
   --type-body-l-line: 1.2;
-  --type-body-l-tracking: 0;
+  --type-body-l-tracking: 0.02em;
 
   --type-section-title-size: 16px;
   --type-section-title-line: 1.2;
@@ -107,7 +107,7 @@
 
   --type-body-s-size: 14px;
   --type-body-s-line: 1.2;
-  --type-body-s-tracking: 0;
+  --type-body-s-tracking: 0.02em;
 }
 
 * {
@@ -1525,8 +1525,8 @@ html.is-long-page {
 
 .projects-page,
 .case-main {
-  --page-pad: calc(16px * var(--display-scale));
-  --grid-gap: calc(16px * var(--display-scale));
+  --page-pad: calc(8px * var(--display-scale));
+  --grid-gap: calc(8px * var(--display-scale));
   --card-radius: calc(4px * var(--display-scale));
   position: relative;
   min-height: 100svh;
@@ -2074,9 +2074,9 @@ html.is-long-page {
   display: inline-flex;
   align-items: center;
   padding: calc(6px * var(--display-scale)) calc(12px * var(--display-scale)) calc(5px * var(--display-scale));
-  border-radius: 0;
-  background: #000;
-  color: rgb(252 252 252 / 60%);
+  border-radius: 2px;
+  background: rgb(0 0 0 / 50%);
+  color: rgb(252 252 252 / 80%);
   font-size: calc(13.5px * var(--display-scale));
   line-height: 1;
   opacity: 0;
@@ -3520,8 +3520,7 @@ p.cv-item-title {
   display: block;
   aspect-ratio: 6 / 7;
   overflow: hidden;
-  border-radius: 8px;
-  border-radius: 3.2cqw;
+  border-radius: var(--card-radius);
   background: transparent;
   border: 0;
   backface-visibility: hidden;
@@ -3547,9 +3546,11 @@ p.cv-item-title {
   transition: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  /* Намеренно без движения: стопка остаётся на месте, проявляется только подпись */
+  .project-card-stacked:hover .project-stack-left { transform: translate(-56%, -52%) rotate(-19deg); }
+  .project-card-stacked:hover .project-stack-center { transform: translate(-50%, -53%) rotate(-1deg); }
+  .project-card-stacked:hover .project-stack-right { transform: translate(-44%, -51%) rotate(6deg); }
 }
-.project-card-stacked:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; border-radius: 8px; }
+.project-card-stacked:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   .project-stack-layer { transition: none; }
@@ -3757,24 +3758,21 @@ body[data-case] .topbar {
   display: none;
 }
 
-.case-controls,
 .case-close {
   position: fixed;
   top: calc(28px * var(--display-scale));
-  z-index: 5;
-}
-
-.case-controls {
-  left: calc(28px * var(--display-scale));
-  display: flex;
-  gap: calc(8px * var(--display-scale));
-}
-
-.case-close {
   right: calc(28px * var(--display-scale));
+  z-index: 5;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+/* стрелки живут в панели, ровно над названием проекта */
+.case-controls {
+  display: flex;
+  gap: calc(8px * var(--display-scale));
+  margin-bottom: calc(20px * var(--display-scale));
 }
 
 .case-control,
@@ -3822,31 +3820,6 @@ body[data-case] .case-main {
 .case-control,
 .case-close {
   background: rgb(13 13 13 / 92%);
-}
-
-
-/* Кнопка Telegram в футере вместо адреса почты */
-.footer-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(10px * var(--display-scale));
-  padding: calc(14px * var(--display-scale)) calc(24px * var(--display-scale));
-  color: #fff;
-  font-size: calc(var(--type-body-l-size) * var(--display-scale));
-  font-weight: var(--font-regular);
-  letter-spacing: 0.01em;
-  text-decoration: none;
-}
-
-.footer-cta-arrow {
-  font-size: 0.9em;
-  opacity: 0.7;
-  transition: transform var(--motion-fast) var(--ease-in-out-quart);
-}
-
-.footer-cta:hover .footer-cta-arrow,
-.footer-cta:focus-visible .footer-cta-arrow {
-  transform: translate(2px, -2px);
 }
 
 
@@ -3923,4 +3896,66 @@ body[data-case] .case-main {
 
 .project-card-stacked {
   padding-bottom: calc(34px * var(--display-scale));
+}
+
+
+/* Заголовки всегда Medium, Regular остаётся только у основного текста */
+h1,
+h2,
+h3,
+h4,
+.type-h1,
+.type-section-title,
+h1.type-body-l,
+h2.type-body-l,
+h3.type-body-l,
+h1.type-body-s,
+h2.type-body-s,
+h1.type-section-title,
+h2.type-section-title,
+h1.cv-label,
+h2.cv-label,
+.case-title,
+.case-article-h,
+.case-next-title,
+.case-credits h2,
+.project-card h2,
+.project-card-name,
+.footer-message h2,
+.about-section h2,
+.cv-item-title,
+.cv-page h1,
+.cv-page h2,
+.cv-page h3 {
+  font-weight: var(--font-medium);
+}
+
+/* Подзаголовок под именем в герое — той же жирности, что и имя */
+.intro p {
+  font-weight: var(--font-medium);
+}
+
+
+/* Telegram в футере — обычной текстовой ссылкой, как раньше была почта */
+.footer-cta {
+  width: 100%;
+  color: var(--role);
+  text-decoration: none;
+  transition: color var(--motion-fast) var(--ease-in-out-quart);
+}
+
+.footer-cta:hover,
+.footer-cta:focus-visible {
+  color: var(--ink-heading);
+}
+
+.footer-cta-arrow {
+  display: inline-block;
+  margin-left: 0.35em;
+  transition: transform var(--motion-fast) var(--ease-in-out-quart);
+}
+
+.footer-cta:hover .footer-cta-arrow,
+.footer-cta:focus-visible .footer-cta-arrow {
+  transform: translate(2px, -2px);
 }

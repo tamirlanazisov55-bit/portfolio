@@ -351,27 +351,6 @@
 
   /* ---------- Страница «Проекты» ---------- */
 
-  /* ---------- Ленточки Behance ---------- */
-
-  const RIBBONS = {
-    "ui-ux": { color: "#ad9058", text: "UI", label: { ru: "Польз. интерфейс", en: "UI/UX" } },
-    best: { color: "#004fff", text: "Bē", label: { ru: "Лучшее из Behance", en: "Best of Behance" } },
-  };
-
-  function ribbonBadges(item, className) {
-    const keys = (item.ribbons || []).filter((key) => RIBBONS[key]);
-    if (!keys.length) return null;
-    const wrap = el("span", `ribbons ${className}`);
-    for (const key of keys) {
-      const ribbon = RIBBONS[key];
-      const badge = el("span", "ribbon", { title: ribbon.label.ru, "aria-label": ribbon.label.ru });
-      badge.style.setProperty("--ribbon-color", ribbon.color);
-      badge.textContent = ribbon.text;
-      wrap.append(badge);
-    }
-    return wrap;
-  }
-
   function renderGrid(root) {
     const section = root.dataset.casesGrid || "projects";
     const list = cases.filter((item) => (item.sections || ["projects"]).includes(section));
@@ -410,8 +389,6 @@
           media.append(el("img", "project-card-hover", { src: resolveSrc(item.hover), alt: "", loading: "lazy", decoding: "async", "aria-hidden": "true" }));
         }
       }
-      const badges = ribbonBadges(item, "project-card-ribbons");
-      if (badges) media.append(badges);
       if (!hasStack && item.chips && item.chips.ru.length) {
         const tags = el("div", "project-card-tags");
         item.chips.ru.forEach((label, i) => {
@@ -497,18 +474,6 @@
       links.append(a);
     }
     if (links.childNodes.length) meta.append(metaRow(ui.links, links));
-    const ribbonKeys = (item.ribbons || []).filter((key) => RIBBONS[key]);
-    if (ribbonKeys.length) {
-      const list = el("span", "case-ribbon-list");
-      for (const key of ribbonKeys) {
-        const row = el("span", "case-ribbon-item");
-        const dot = el("span", "case-ribbon-dot", { "aria-hidden": "true" });
-        dot.style.setProperty("--ribbon-color", RIBBONS[key].color);
-        row.append(dot, i18n("span", "", RIBBONS[key].label));
-        list.append(row);
-      }
-      meta.append(metaRow({ ru: "Behance", en: "Behance" }, list));
-    }
     info.append(summary, meta);
 
     // Media
@@ -539,12 +504,12 @@
     const closeLink = el("a", "pill case-close", { href: backHref, "aria-label": "Закрыть кейс" });
     closeLink.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
 
-    root.append(controls, closeLink);
+    root.append(closeLink);
 
     const layout = el("div", "case-layout");
     const stream = el("div", "case-stream");
     const aside = el("aside", "case-aside", { "aria-label": "О проекте" });
-    aside.append(hero, info);
+    aside.append(controls, hero, info);
     layout.append(stream, aside);
     root.append(layout);
 
