@@ -228,13 +228,38 @@ if ("scrollRestoration" in history) {
   history.scrollRestoration = "manual";
 }
 
-const formatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: "Europe/Moscow",
-  hour: "numeric",
-  minute: "2-digit",
-  second: "2-digit",
-  hour12: true,
-});
+// Время на сайте всегда по Саранску: город живёт в московском времени (UTC+3),
+// перехода на летнее время нет. Часовой пояс системного времени посетителя
+// не используется — только эта константа.
+const SITE_TIME_ZONE = "Europe/Moscow";
+const SITE_TIME_LABEL = "МСК";
+
+function createSiteClock() {
+  try {
+    return new Intl.DateTimeFormat("ru-RU", {
+      timeZone: SITE_TIME_ZONE,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+  } catch {
+    // Экзотический браузер без базы часовых поясов: считаем руками от UTC+3
+    return {
+      formatToParts(date) {
+        const shifted = new Date(date.getTime() + 3 * 60 * 60 * 1000);
+        const pad = (n) => String(n).padStart(2, "0");
+        return [
+          { type: "hour", value: pad(shifted.getUTCHours()) },
+          { type: "minute", value: pad(shifted.getUTCMinutes()) },
+          { type: "second", value: pad(shifted.getUTCSeconds()) },
+        ];
+      },
+    };
+  }
+}
+
+const formatter = createSiteClock();
 
 const copy = {
   ru: {
@@ -317,7 +342,7 @@ function updateClock() {
   }
 
   for (const period of periods) {
-    period.textContent = values.dayPeriod;
+    period.textContent = SITE_TIME_LABEL;
   }
 }
 
