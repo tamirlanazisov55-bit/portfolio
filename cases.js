@@ -118,10 +118,10 @@
     if (item.title) bar.append(i18n("span", "case-slider-title", item.title));
     const controls = el("div", "case-slider-controls");
     const prev = el("button", "case-slider-btn", { type: "button", "aria-label": "Previous" });
-    prev.textContent = "←";
+    prev.innerHTML = window.portfolioIcon("arrow-left");
     const counter = el("span", "case-slider-count");
     const next = el("button", "case-slider-btn", { type: "button", "aria-label": "Next" });
-    next.textContent = "→";
+    next.innerHTML = window.portfolioIcon("arrow-right");
     controls.append(prev, counter, next);
     bar.append(controls);
     root.append(track, bar);
@@ -181,7 +181,7 @@
       const image = mediaImage(film.poster, { eager: index === 0, alt: "" });
       image.sizes = "(max-width: 560px) 100vw, (max-width: 1000px) 50vw, 65vw";
       const play = el("span", "case-film-play", { "aria-hidden": "true" });
-      play.textContent = "▶";
+      play.innerHTML = window.portfolioIcon("play");
       const label = i18n("span", "film-visually-hidden", { ru: `Воспроизвести видео: ${film.title.ru}`, en: `Play video: ${film.title.en}` });
       button.append(image, play, label);
       button.addEventListener("click", () => openFilmPlayer(entry.items, index, button));
@@ -196,11 +196,11 @@
     const dialog = el("dialog", "film-player", { "aria-labelledby": "film-player-title" });
     const title = el("h2", "film-player-title film-visually-hidden", { id: "film-player-title" });
     const close = el("button", "film-player-button film-player-close", { type: "button", autofocus: "autofocus", "aria-label": copy("Закрыть", "Close") });
-    close.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>';
+    close.innerHTML = window.portfolioIcon("x");
     const stage = el("div", "film-player-media");
     const video = el("video", "film-player-video", { playsinline: "playsinline", preload: "none" });
     const toggle = el("button", "film-player-toggle", { type: "button", "aria-label": copy("Пауза", "Pause") });
-    toggle.innerHTML = '<span aria-hidden="true">▶</span>';
+    toggle.innerHTML = `<span aria-hidden="true">${window.portfolioIcon("play")}</span>`;
     stage.append(video, toggle);
     const error = el("p", "film-player-error", { role: "status" });
     error.hidden = true;
@@ -209,13 +209,14 @@
     direct.textContent = copy("Открыть файл", "Open video file");
     error.append(direct);
     const prev = el("button", "film-player-button film-player-prev", { type: "button", "aria-label": copy("Предыдущее", "Previous") });
-    prev.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>';
+    prev.innerHTML = window.portfolioIcon("chevron-left");
     const next = el("button", "film-player-button film-player-next", { type: "button", "aria-label": copy("Следующее", "Next") });
-    next.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg>';
+    next.innerHTML = window.portfolioIcon("chevron-right");
     dialog.append(title, stage, close, prev, next, error);
     const syncPlayback = () => {
       stage.classList.toggle("is-playing", !video.paused && !video.ended);
       toggle.setAttribute("aria-label", video.paused || video.ended ? copy("Воспроизвести", "Play") : copy("Пауза", "Pause"));
+      toggle.querySelector("span").innerHTML = window.portfolioIcon(video.paused || video.ended ? "play" : "pause");
     };
     toggle.addEventListener("click", () => {
       if (video.paused || video.ended) video.play().catch(syncPlayback);
@@ -285,9 +286,9 @@
     };
     if (multi) {
       const prev = el("button", "case-lightbox-btn case-lightbox-prev", { type: "button", "aria-label": "Previous" });
-      prev.textContent = "←";
+      prev.innerHTML = window.portfolioIcon("arrow-left");
       const next = el("button", "case-lightbox-btn case-lightbox-next", { type: "button", "aria-label": "Next" });
-      next.textContent = "→";
+      next.innerHTML = window.portfolioIcon("arrow-right");
       counter = el("span", "case-lightbox-count");
       prev.addEventListener("click", (e) => { e.stopPropagation(); show(current - 1); });
       next.addEventListener("click", (e) => { e.stopPropagation(); show(current + 1); });
@@ -438,22 +439,26 @@
     const links = el("span", "case-links");
     if (item.website) {
       const a = el("a", "case-link", { href: item.website, target: "_blank", rel: "noopener" });
-      a.append(i18n("span", "", ui.website), document.createTextNode(" ↗"));
+      a.append(i18n("span", "", ui.website));
+      a.insertAdjacentHTML("beforeend", window.portfolioIcon("arrow-up-right"));
       links.append(a);
     }
     if (item.behance) {
       const a = el("a", "case-link", { href: item.behance, target: "_blank", rel: "noopener" });
-      a.textContent = "Behance ↗";
+      a.textContent = "Behance";
+      a.insertAdjacentHTML("beforeend", window.portfolioIcon("arrow-up-right"));
       links.append(a);
     }
     if (item.medium) {
       const a = el("a", "case-link", { href: item.medium, target: "_blank", rel: "noopener" });
-      a.textContent = "Medium ↗";
+      a.textContent = "Medium";
+      a.insertAdjacentHTML("beforeend", window.portfolioIcon("arrow-up-right"));
       links.append(a);
     }
     if (item.telegram) {
       const a = el("a", "case-link", { href: item.telegram, target: "_blank", rel: "noopener" });
-      a.textContent = "Telegram ↗";
+      a.textContent = "Telegram";
+      a.insertAdjacentHTML("beforeend", window.portfolioIcon("arrow-up-right"));
       links.append(a);
     }
     if (links.childNodes.length) meta.append(metaRow(ui.links, links));
@@ -479,13 +484,13 @@
 
     const controls = el("div", "case-controls");
     const prevLink = el("a", "pill case-control", { href: `./cases/${prevItem.slug}`, "aria-label": "Предыдущий проект" });
-    prevLink.textContent = "←";
+    prevLink.innerHTML = window.portfolioIcon("arrow-left");
     const nextLink = el("a", "pill case-control", { href: `./cases/${nextItem.slug}`, "aria-label": "Следующий проект" });
-    nextLink.textContent = "→";
+    nextLink.innerHTML = window.portfolioIcon("arrow-right");
     controls.append(prevLink, nextLink);
 
     const closeLink = el("a", "pill case-close", { href: backHref, "aria-label": "Закрыть кейс" });
-    closeLink.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
+    closeLink.innerHTML = window.portfolioIcon("x");
 
     root.append(controls, closeLink);
 

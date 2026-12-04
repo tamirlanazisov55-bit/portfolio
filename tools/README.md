@@ -1,6 +1,6 @@
 # tools — служебные скрипты сайта
 
-Сайт статический, без сборщика. Эти три скрипта закрывают то, что раньше делалось руками.
+Сайт статический, без сборщика. Эти скрипты закрывают то, что раньше делалось руками.
 
 ## Что запускать перед пушем
 
@@ -8,13 +8,14 @@
 node tools/build.mjs
 ```
 
-Он делает два шага:
+Он делает три шага:
 
-1. **`seo.mjs`** — пересобирает блок SEO в `<head>` каждой страницы (description, canonical,
+1. **`icons.mjs`** — собирает общий SVG-helper из оригинальных файлов Hairline и Fluent в `assets/icons/`.
+2. **`seo.mjs`** — пересобирает блок SEO в `<head>` каждой страницы (description, canonical,
    Open Graph, Twitter Card) и обновляет `robots.txt` + `sitemap.xml`.
    Описания кейсов берутся из `cases-data.js` → `summary.ru`, картинка превью — из `cover`.
-2. **`version-assets.mjs`** — считает sha1 от содержимого `styles.css`, `script.js`,
-   `cases.js`, `cases-data.js` и проставляет `?v=<хеш>` во всех HTML.
+3. **`version-assets.mjs`** — считает sha1 от содержимого `styles.css`, `script.js`,
+   `icons.js`, `sound.js`, `cases.js`, `cases-data.js` и проставляет `?v=<хеш>` во всех HTML.
 
 Блок SEO в HTML обёрнут маркерами `<!-- seo:start -->` … `<!-- seo:end -->` —
 это генерируемый код, правки в нём затрутся при следующем запуске.
