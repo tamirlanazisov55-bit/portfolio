@@ -528,10 +528,17 @@
       else media.append(renderMediaItem(entry, i, item.title));
     });
 
-    root.append(hero, info);
-    if (item.article) root.append(renderArticle(item));
-    else if (media.childNodes.length) root.append(media);
-    root.append(...grids);
+    // Раскладка как у Креминского: слева поток медиа, справа липкая панель с инфо
+    const layout = el("div", "case-layout");
+    const stream = el("div", "case-stream");
+    const aside = el("aside", "case-aside", { "aria-label": "О проекте" });
+    aside.append(hero, info);
+    layout.append(stream, aside);
+    root.append(layout);
+
+    if (item.article) stream.append(renderArticle(item));
+    else if (media.childNodes.length) stream.append(media);
+    stream.append(...grids);
 
     // Credits
     if (item.credits && item.credits.length) {
@@ -548,7 +555,7 @@
         list.append(row);
       }
       credits.append(list);
-      root.append(credits);
+      stream.append(credits);
     }
 
     // Next project
@@ -565,7 +572,7 @@
       thumb.append(el("img", "", { src: resolveSrc(next.cover), alt: next.title, loading: "lazy", decoding: "async" }));
       card.append(text, thumb);
       nav.append(card);
-      root.append(nav);
+      stream.append(nav);
     }
 
     // Кнопка в меню: «Сайт», если у проекта есть сайт, иначе «Кейс» (Behance / Medium)

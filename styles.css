@@ -3668,3 +3668,115 @@ h2.cv-label {
 .sound-toggle[aria-pressed="false"] {
   opacity: 0.45;
 }
+
+/* ==========================================================================
+   Кейс: две колонки как на kreminskyi.com/work/juno.
+   Слева — поток медиа, справа — липкая панель с названием, описанием и метой.
+   На узких экранах панель уезжает наверх и перестаёт быть липкой.
+   ========================================================================== */
+
+.case-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(368px * var(--display-scale));
+  gap: calc(40px * var(--display-scale));
+  align-items: start;
+}
+
+.case-stream {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(16px * var(--display-scale));
+}
+
+.case-aside {
+  position: sticky;
+  top: calc(120px * var(--display-scale));
+}
+
+/* В узкой панели 12-колоночная сетка инфо не нужна */
+.case-aside .case-info {
+  display: block;
+  margin-bottom: 0;
+}
+
+.case-aside .case-summary,
+.case-aside .case-meta {
+  grid-column: auto;
+}
+
+.case-aside .case-summary p {
+  max-width: none;
+  font-size: calc(18px * var(--display-scale));
+}
+
+.case-aside .case-meta {
+  margin-top: calc(28px * var(--display-scale));
+}
+
+.case-aside .case-hero {
+  margin-bottom: calc(24px * var(--display-scale));
+}
+
+.case-aside .case-title {
+  font-size: calc(34px * var(--display-scale));
+  line-height: 1.05;
+}
+
+.case-aside .case-back {
+  margin-bottom: calc(16px * var(--display-scale));
+}
+
+/* Медиа в потоке: без собственных внешних отступов, отступы даёт gap */
+.case-stream > .case-media,
+.case-stream > .case-article {
+  margin: 0;
+}
+
+@media (max-width: 1000px) {
+  .case-layout {
+    grid-template-columns: 1fr;
+    gap: calc(32px * var(--display-scale));
+  }
+
+  .case-aside {
+    position: static;
+    order: -1;
+  }
+
+  .case-aside .case-title {
+    font-size: calc(var(--type-h1-size) * 1.6 * var(--display-scale));
+  }
+
+  .case-aside .case-summary p {
+    font-size: calc(var(--type-body-l-size) * var(--display-scale));
+  }
+}
+
+/* На страницах кейсов часы-строка больше не висят поверх медиа
+   (в двухколоночной раскладке они перекрывали картинки) — ставим их в поток. */
+body[data-case] .meta.meta-inline {
+  position: static;
+  transform: none;
+  margin: calc(72px * var(--display-scale)) auto calc(48px * var(--display-scale));
+}
+
+/* В потоке медиа элементы идут с воздухом между собой, как у Креминского */
+.case-stream .case-media,
+.case-stream .case-article {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16px * var(--display-scale));
+}
+
+/* Каждый медиа-блок — своя карточка со скруглением, без общей серой подложки */
+.case-stream .case-media {
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+
+.case-stream .case-media > * {
+  overflow: hidden;
+  border-radius: var(--card-radius);
+}
