@@ -16,3 +16,9 @@ The existing build, JavaScript syntax checks and git diff --check pass. Publish 
 The individual sounds now fire on the first rendered frame where each picture becomes visibly present (its opacity multiplied by the orbit wrapper's opacity reaches 0.5). This replaces transition-start events, which occurred while the pictures were still nearly transparent. Each image keeps one distinct short SND01 sample; it rearms only after it has fully disappeared (effective opacity <=0.02). The CSS choreography stays unchanged. Frame observation stops on pointer leave, mute and page hide.
 
 Chromium verified six distinct single sounds at effective image opacity 0.515–0.541, no repeats on held hover or quick reentry, no sounds for a reveal interrupted before visibility, one new sound per fully new reveal, mute and no JS errors.
+
+## Active pill surfaces
+Replaced the solid white navigation/language indicators with dark CTA-like gradient rims and inner glows. Active text is white; hover changes text alpha only (inactive 32% to 100%, active 100% to 70%). Kept the moving indicators on desktop and added the same active surface to mobile menu rows. Chromium verified styling, stable geometry, language switching, mobile active rows and no overflow; desktop and mobile screenshots were inspected.
+
+## Minimum mobile button height
+At widths up to 760px, buttons and button-style links have a minimum 60px height. Icon controls are 60×60px; logo/menu containers align with the enlarged language control. Adjusted menu placement, case-control spacing, slider containers and the footer speaker hit area. Checked all 14 cases plus home/about at 320, 375, 390, 430 and 760px, open menus and both popup types: visible buttons are at least 60px high, no horizontal overflow or overlapping case controls, the speaker fits, and image/video arrow geometry still matches. Mobile screenshots were inspected.
