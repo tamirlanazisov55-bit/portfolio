@@ -156,17 +156,9 @@ inject(
 );
 urls.push({ loc: `${SITE}/about`, priority: "0.8" });
 
-// --- Полная страница проектов ---
-inject("projects.html", seoBlock({
-  title: "Проекты — Азисов Тамирлан",
-  description: "Проекты и холст Тамирлана Азисова: айдентика, сайты, интерфейсы и личные работы.",
-  url: `${SITE}/projects`,
-  image: OG_DEFAULT,
-}));
-urls.push({ loc: `${SITE}/projects`, priority: "0.9" });
-
 // --- Редиректы-заглушки: пусть не индексируются ---
 for (const [file, url] of [
+  ["projects.html", `${SITE}/projects`],
   ["malbert.html", `${SITE}/malbert`],
 ]) {
   inject(

@@ -8,13 +8,14 @@
 node tools/build.mjs
 ```
 
-Он делает три шага:
+Он делает четыре шага:
 
 1. **`icons.mjs`** — собирает общий SVG-helper из оригинальных файлов Hairline и Fluent в `assets/icons/`.
-2. **`seo.mjs`** — пересобирает блок SEO в `<head>` каждой страницы (description, canonical,
+2. **`case-shells.mjs`** — заранее пишет содержимое кейсов в HTML, чтобы они оставались видимыми при задержке или отказе JavaScript.
+3. **`seo.mjs`** — пересобирает блок SEO в `<head>` каждой страницы (description, canonical,
    Open Graph, Twitter Card) и обновляет `robots.txt` + `sitemap.xml`.
    Описания кейсов берутся из `cases-data.js` → `summary.ru`, картинка превью — из `cover`.
-3. **`version-assets.mjs`** — считает sha1 от содержимого `styles.css`, `script.js`,
+4. **`version-assets.mjs`** — считает sha1 от содержимого `styles.css`, `script.js`,
    `icons.js`, `sound.js`, `cases.js`, `cases-data.js` и проставляет `?v=<хеш>` во всех HTML.
 
 Блок SEO в HTML обёрнут маркерами `<!-- seo:start -->` … `<!-- seo:end -->` —

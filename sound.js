@@ -25,20 +25,30 @@
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return;
     try {
-      if (!context) context = new AudioContext();
-      context.resume().catch(() => {});
+      if (!context) {
+        context = new AudioContext();
+        context.addEventListener('statechange', updateButtons);
+      }
+      if (context.state !== 'running') context.resume().catch(() => {});
     } catch { /* Leave the visual interface usable without an audio device. */ }
   }
 
-  async function play(name, volume = 0.22) {
-    if (!enabled || !context) return;
+  async function play(name, volume = 0.22, activation = false, stillRelevant = () => true) {
+    if (!enabled || !stillRelevant()) return;
+    unlock();
+    if (!context) return;
     try {
-      if (context.state !== 'running') await context.resume();
+      // Do not queue silent hovers to replay in a burst after a later gesture.
+      if (context.state !== 'running') {
+        if (!activation) return;
+        await Promise.race([context.resume(), new Promise(resolve => setTimeout(resolve, 500))]);
+      }
+      if (!enabled || context.state !== 'running' || !stillRelevant()) return;
       if (!buffers.has(name)) {
         buffers.set(name, request(name).then(data => data ? context.decodeAudioData(data.slice(0)) : null).catch(() => null));
       }
       const buffer = await buffers.get(name);
-      if (!buffer || !enabled || context.state !== 'running') return;
+      if (!buffer || !enabled || context.state !== 'running' || !stillRelevant()) return;
       const voice = context.createBufferSource();
       const gain = context.createGain();
       voice.buffer = buffer;
@@ -52,9 +62,11 @@
 
   function updateButtons() {
     const english = document.documentElement.lang === 'en';
-    const label = enabled ? (english ? 'Turn sound off' : 'Выключить звук') : (english ? 'Turn sound on' : 'Включить звук');
+    const ready = enabled && context?.state === 'running';
+    const label = ready ? (english ? 'Turn sound off' : 'Выключить звук') : (english ? 'Turn sound on' : 'Включить звук');
     document.querySelectorAll('.sound-toggle').forEach(button => {
-      button.innerHTML = window.portfolioIcon(enabled ? 'speaker_2' : 'speaker_off');
+      button.innerHTML = window.portfolioIcon?.(enabled ? 'speaker_2' : 'speaker_off') || '';
+      button.dataset.soundState = !enabled ? 'muted' : ready ? 'ready' : 'blocked';
       button.setAttribute('aria-pressed', String(enabled));
       button.setAttribute('aria-label', label);
       button.title = label;
@@ -64,7 +76,10 @@
   function setEnabled(value, persist = true) {
     enabled = value;
     if (persist) { try { localStorage.setItem(storageKey, String(enabled)); } catch {} }
-    if (!enabled) for (const voice of active) { try { voice.stop(); } catch {} }
+    if (!enabled) {
+      cancelPortraitSounds();
+      for (const voice of active) { try { voice.stop(); } catch {} }
+    }
     updateButtons();
   }
 
@@ -74,8 +89,13 @@
     button.type = 'button';
     button.addEventListener('click', event => {
       event.stopPropagation();
-      setEnabled(!enabled);
-      if (enabled) { unlock(); context?.resume().then(() => play('toggle_on')).catch(() => {}); }
+      // When autoplay is blocked, the first speaker click activates sound.
+      if (enabled && context?.state !== 'running') {
+        play('toggle_on', 0.22, true);
+      } else {
+        setEnabled(!enabled);
+        if (enabled) play('toggle_on', 0.22, true);
+      }
     });
     meta.append(button);
   });
@@ -83,6 +103,7 @@
   new MutationObserver(updateButtons).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   window.addEventListener('pageshow', () => {
     try { setEnabled(localStorage.getItem(storageKey) !== 'false', false); } catch {}
+    unlock();
   });
   window.addEventListener('storage', event => {
     if (event.key === storageKey || event.key === null) setEnabled(event.key === null || event.newValue !== 'false', false);
@@ -101,14 +122,15 @@
   }
   document.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
-    unlock();
     const button = event.target.closest('a, button');
-    if (button && !button.matches(':disabled, .sound-toggle, [aria-disabled="true"]')) play(interactionSound(button));
+    if (button?.matches('.sound-toggle')) return;
+    unlock();
+    if (button && !button.matches(':disabled, [aria-disabled="true"]')) play(interactionSound(button), 0.22, true);
   }, { capture: true, passive: true });
   document.addEventListener('keydown', event => {
-    if (['Enter', ' '].includes(event.key)) unlock();
-    if (event.key === 'Escape' && document.querySelector('.case-lightbox.is-open, .film-player[open]')) play('transition_down');
-    if (['ArrowLeft', 'ArrowRight'].includes(event.key) && document.querySelector('.case-lightbox.is-open, .film-player[open]')) play('swipe');
+    if (['Enter', ' '].includes(event.key) && !event.target.closest('.sound-toggle')) unlock();
+    if (event.key === 'Escape' && document.querySelector('.case-lightbox.is-open, .film-player[open]')) play('transition_down', 0.22, true);
+    if (['ArrowLeft', 'ArrowRight'].includes(event.key) && document.querySelector('.case-lightbox.is-open, .film-player[open]')) play('swipe', 0.22, true);
   }, { capture: true });
 
   // Pointer presses already play before navigation. Native keyboard clicks have detail=0.
@@ -116,13 +138,51 @@
     if (event.detail !== 0) return;
     const button = event.target.closest('a, button');
     if (!button || button.matches(':disabled, .sound-toggle, [aria-disabled="true"]')) return;
-    play(interactionSound(button, true));
+    play(interactionSound(button, true), 0.22, true);
   });
   document.addEventListener('pointerover', event => {
     if (event.pointerType === 'touch') return;
     const button = event.target.closest('.nav-pill a, .language-option:not(.is-active), .cv-button, .case-control, .case-close, .case-slider-btn:not(:disabled), .case-lightbox-btn, .film-player-button, .project-card, .sound-toggle');
     if (!button || button.contains(event.relatedTarget) || performance.now() - lastHover < 140) return;
     lastHover = performance.now();
-    play('tap_01', 0.09);
+    play('tap_01', 0.09, false, () => button.matches(':hover, :focus-visible'));
   });
+  const portrait = document.querySelector('.portrait-stage');
+  const portraitTimers = new Set();
+  let portraitGeneration = 0;
+  function cancelPortraitSounds() {
+    portraitGeneration += 1;
+    for (const timer of portraitTimers) clearTimeout(timer);
+    portraitTimers.clear();
+  }
+  if (portrait) {
+    portrait.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      cancelPortraitSounds();
+      const generation = portraitGeneration;
+      const relevant = () => generation === portraitGeneration && portrait.matches(':hover');
+      play('transition_up', 0.12, false, relevant);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const stagger = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-avatar-stagger')) || 70;
+      const indices = new Set([...portrait.querySelectorAll('.orbit-item')].map(item => Number(getComputedStyle(item).getPropertyValue('--orbit-index')) || 0));
+      for (const index of indices) {
+        const timer = setTimeout(() => {
+          portraitTimers.delete(timer);
+          play('tap_01', 0.055, false, relevant);
+        }, index * stagger + 40);
+        portraitTimers.add(timer);
+      }
+    });
+    portrait.addEventListener('pointerleave', cancelPortraitSounds);
+  }
+  const logo = document.querySelector('.logo-pill');
+  logo?.addEventListener('pointerenter', unlock);
+  logo?.addEventListener('animationend', event => {
+    if (event.animationName !== 'logo-hover-wobble') return;
+    play('select', 0.16, false, () => logo.matches(':hover, :focus-visible'));
+  });
+  // Autoplay may already be allowed after refresh or navigation on this origin.
+  // Attempt it without requiring an artificial click; native policy remains respected.
+  unlock();
+
 })();

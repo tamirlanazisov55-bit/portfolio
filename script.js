@@ -1,5 +1,4 @@
 const clocks = document.querySelectorAll(".clock");
-const periods = document.querySelectorAll(".period");
 const languageOptions = document.querySelectorAll(".language-option");
 const languageSwitch = document.querySelector(".language-switch");
 const navPill = document.querySelector(".nav-pill");
@@ -206,7 +205,6 @@ if ("scrollRestoration" in history) {
 // перехода на летнее время нет. Часовой пояс системного времени посетителя
 // не используется — только эта константа.
 const SITE_TIME_ZONE = "Europe/Moscow";
-const SITE_TIME_LABEL = "МСК";
 
 function createSiteClock() {
   try {
@@ -338,10 +336,6 @@ function updateClock() {
 
   for (const clock of clocks) {
     clock.textContent = `${values.hour}:${values.minute}:${values.second}`;
-  }
-
-  for (const period of periods) {
-    period.textContent = SITE_TIME_LABEL;
   }
 }
 
@@ -592,14 +586,12 @@ function resetHomeState() {
 }
 
 window.addEventListener("pageshow", () => {
-  if (isHomePage && ["#projects", "#canvas"].includes(location.hash)) {
-    location.replace(`./projects${location.search}${location.hash === "#canvas" ? "#canvas" : ""}`);
-    return;
-  }
-  if (isHomePage && location.hash === "#contact") {
+  if (isHomePage && ["#projects", "#canvas", "#contact"].includes(location.hash)) {
+    const section = document.getElementById(location.hash.slice(1));
     history.replaceState(null, "", location.pathname + location.search);
     updateDisplayScale();
-    document.getElementById("contact")?.scrollIntoView({ behavior: "instant" });
+    section?.scrollIntoView({ behavior: "instant" });
+    setRouteNavActive();
     return;
   }
 
@@ -713,9 +705,10 @@ function updateNavIndicator() {
 const homeSections = [...document.querySelectorAll(".home-projects[id], .footer-screen[id]")];
 
 for (const link of navLinks) {
-  if (!link.getAttribute("href").endsWith("#contact")) continue;
+  const sectionName = link.getAttribute("href").split("#")[1];
+  if (!["projects", "canvas", "contact"].includes(sectionName)) continue;
   link.addEventListener("click", (event) => {
-    const target = document.getElementById("contact");
+    const target = document.getElementById(sectionName);
     if (!target || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     target.scrollIntoView({ behavior: "smooth" });
@@ -728,14 +721,14 @@ function getHomeSectionHref() {
     const rect = section.getBoundingClientRect();
     return rect.top <= line && rect.bottom > line;
   });
-  return current ? (current.id === "contact" ? "./#contact" : "./projects") : "";
+  return current ? (current.id === "contact" ? "./#contact" : "./#projects") : "";
 }
 
 function getRouteActiveHref() {
   const sectionHref = getHomeSectionHref();
   if (isHomePage || sectionHref === "./#contact") return sectionHref;
   const route = document.body.dataset.route;
-  if (route === "projects" || route === "canvas") return "./projects";
+  if (route === "projects" || route === "canvas") return "./#projects";
   if (route === "about" || route === "cv") return "./about";
   return "";
 }

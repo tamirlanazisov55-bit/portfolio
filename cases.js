@@ -181,7 +181,7 @@
       const image = mediaImage(film.poster, { eager: index === 0, alt: "" });
       image.sizes = "(max-width: 560px) 100vw, (max-width: 1000px) 50vw, 65vw";
       const play = el("span", "case-film-play", { "aria-hidden": "true" });
-      play.innerHTML = window.portfolioIcon("play");
+      play.innerHTML = window.portfolioIcon("play-solid");
       const label = i18n("span", "film-visually-hidden", { ru: `Воспроизвести видео: ${film.title.ru}`, en: `Play video: ${film.title.en}` });
       button.append(image, play, label);
       button.addEventListener("click", () => openFilmPlayer(entry.items, index, button));
@@ -200,7 +200,7 @@
     const stage = el("div", "film-player-media");
     const video = el("video", "film-player-video", { playsinline: "playsinline", preload: "none" });
     const toggle = el("button", "film-player-toggle", { type: "button", "aria-label": copy("Пауза", "Pause") });
-    toggle.innerHTML = `<span aria-hidden="true">${window.portfolioIcon("play")}</span>`;
+    toggle.innerHTML = `<span aria-hidden="true">${window.portfolioIcon("play-solid")}</span>`;
     stage.append(video, toggle);
     const error = el("p", "film-player-error", { role: "status" });
     error.hidden = true;
@@ -216,7 +216,7 @@
     const syncPlayback = () => {
       stage.classList.toggle("is-playing", !video.paused && !video.ended);
       toggle.setAttribute("aria-label", video.paused || video.ended ? copy("Воспроизвести", "Play") : copy("Пауза", "Pause"));
-      toggle.querySelector("span").innerHTML = window.portfolioIcon(video.paused || video.ended ? "play" : "pause");
+      toggle.querySelector("span").innerHTML = window.portfolioIcon(video.paused || video.ended ? "play-solid" : "pause");
     };
     toggle.addEventListener("click", () => {
       if (video.paused || video.ended) video.play().catch(syncPlayback);
@@ -480,7 +480,7 @@
     const position = group.indexOf(item);
     const prevItem = group[(position - 1 + group.length) % group.length];
     const nextItem = group[(position + 1) % group.length];
-    const backHref = inProjects ? "./projects" : "./projects#canvas";
+    const backHref = inProjects ? "./#projects" : "./#canvas";
 
     const controls = el("div", "case-controls");
     const prevLink = el("a", "pill case-control", { href: `./cases/${prevItem.slug}`, "aria-label": "Предыдущий проект" });
@@ -529,5 +529,14 @@
   document.querySelectorAll("[data-cases-grid]").forEach(renderGrid);
 
   const caseRoot = document.querySelector("[data-case-root]");
-  if (caseRoot) renderCase(caseRoot, document.body.dataset.case);
+  if (caseRoot && cases.some(item => item.slug === document.body.dataset.case) && typeof window.portfolioIcon === "function") {
+    // Keep the pre-rendered page visible until the complete enhancement is ready.
+    try {
+      const content = document.createDocumentFragment();
+      renderCase(content, document.body.dataset.case);
+      caseRoot.replaceChildren(content);
+    } catch (error) {
+      console.warn("Case enhancement unavailable; keeping the HTML version.", error);
+    }
+  }
 })();
