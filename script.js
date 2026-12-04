@@ -79,7 +79,7 @@ function getSoundElement() {
   if (!soundState.element) {
     const audio = new Audio("./assets/sounds/click.wav");
     audio.preload = "auto";
-    audio.volume = 0.32;
+    audio.volume = 0.85;
     soundState.element = audio;
   }
   return soundState.element;
@@ -606,7 +606,7 @@ function getRouteActiveHref() {
   if (isHomePage) return getHomeSectionHref();
   const route = document.body.dataset.route;
   if (route === "projects" || route === "canvas") return `./#${route}`;
-  if (route === "cv") return "./cv";
+  if (route === "about" || route === "cv") return "./about";
   return "";
 }
 

@@ -1071,7 +1071,7 @@ button {
   transform-origin: center;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: calc(24px * var(--display-scale));
   text-align: center;
 }
 
@@ -1752,7 +1752,6 @@ html.is-long-page {
 }
 
 .case-meta-row:last-child {
-  border-bottom: 1px solid rgb(28 28 28 / 10%);
 }
 
 .case-meta-row dt,
@@ -2812,14 +2811,13 @@ p.cv-item-title {
 
 .cv-link {
   color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: rgb(28 28 28 / 25%);
-  text-underline-offset: 3px;
-  transition: text-decoration-color 200ms ease;
+  text-decoration: none;
+  transition: color var(--motion-fast) var(--ease-in-out-quart);
 }
 
-.cv-link:hover {
-  text-decoration-color: currentColor;
+.cv-link:hover,
+.cv-link:focus-visible {
+  color: var(--ink-hover-active);
 }
 
 .cv-ribbon {
@@ -3711,7 +3709,7 @@ h2.cv-label {
 
 /* На страницах кейсов часы-строка больше не висят поверх медиа
    (в двухколоночной раскладке они перекрывали картинки) — ставим их в поток. */
-body[data-case] .meta.meta-inline {
+.meta.meta-inline {
   position: static;
   transform: none;
   margin: calc(72px * var(--display-scale)) auto calc(48px * var(--display-scale));
@@ -3768,11 +3766,16 @@ body[data-case] .topbar {
   justify-content: center;
 }
 
-/* стрелки живут в панели, ровно над названием проекта */
+/* стрелки на той же высоте, что крестик, и по левому краю панели */
 .case-controls {
+  position: fixed;
+  top: calc(28px * var(--display-scale));
+  left: calc(100vw - var(--page-pad) - var(--case-aside-w));
+  right: auto;
+  z-index: 5;
   display: flex;
   gap: calc(8px * var(--display-scale));
-  margin-bottom: calc(20px * var(--display-scale));
+  margin: 0;
 }
 
 .case-control,
@@ -3804,7 +3807,14 @@ body[data-case] .topbar {
 /* Кейс: контент начинается сразу под кнопками и выровнен с ними по краям */
 body[data-case] .case-main {
   --page-pad: calc(28px * var(--display-scale));
+  --case-aside-w: calc(368px * var(--display-scale));
+  --case-gap: calc(40px * var(--display-scale));
   padding-top: calc(96px * var(--display-scale));
+}
+
+body[data-case] .case-layout {
+  grid-template-columns: minmax(0, 1fr) var(--case-aside-w);
+  gap: var(--case-gap);
 }
 
 /* ---- 5. плашки темнее на 30% ---- */
@@ -3831,7 +3841,6 @@ body[data-case] .case-main {
 
 .project-card {
   position: relative;
-  padding-bottom: calc(34px * var(--display-scale));
 }
 
 .project-card-media {
@@ -3849,6 +3858,7 @@ body[data-case] .case-main {
   right: 0;
   bottom: 0;
   left: 0;
+  z-index: 3;
   display: flex;
   align-items: center;
   height: calc(34px * var(--display-scale));
@@ -3949,13 +3959,13 @@ h2.cv-label,
   color: var(--ink-heading);
 }
 
-.footer-cta-arrow {
-  display: inline-block;
-  margin-left: 0.35em;
-  transition: transform var(--motion-fast) var(--ease-in-out-quart);
-}
 
-.footer-cta:hover .footer-cta-arrow,
-.footer-cta:focus-visible .footer-cta-arrow {
-  transform: translate(2px, -2px);
+
+
+/* На узких экранах панель идёт под медиа, стрелки ставим слева от крестика */
+@media (max-width: 1000px) {
+  .case-controls {
+    left: auto;
+    right: calc(var(--page-pad) + calc(52px * var(--display-scale)));
+  }
 }

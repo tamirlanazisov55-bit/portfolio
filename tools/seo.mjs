@@ -143,18 +143,18 @@ urls.push({ loc: `${SITE}/`, priority: "1.0" });
 
 // --- CV ---
 inject(
-  "cv.html",
+  "about.html",
   seoBlock({
-    title: "CV — Тамирлан Азисов, бренд-дизайнер",
+    title: "Обо мне — Тамирлан Азисов, бренд-дизайнер",
     description:
-      "Резюме Тамирлана Азисова: digital brand designer с опытом в Embacy, Only digital и VIP Avenue. Айдентика, сайты, интерфейсы, дизайн-системы.",
-    url: `${SITE}/cv`,
+      "Обо мне: digital brand designer с опытом в Embacy, Only digital и VIP Avenue. Айдентика, сайты, интерфейсы, дизайн-системы. Резюме и контакты.",
+    url: `${SITE}/about`,
     image: OG_DEFAULT,
     imageAlt: "Тамирлан Азисов — CV",
     type: "profile",
   })
 );
-urls.push({ loc: `${SITE}/cv`, priority: "0.8" });
+urls.push({ loc: `${SITE}/about`, priority: "0.8" });
 
 // --- Редиректы-заглушки: пусть не индексируются ---
 for (const [file, url] of [
