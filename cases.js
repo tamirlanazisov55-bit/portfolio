@@ -475,7 +475,7 @@
     const position = group.indexOf(item);
     const prevItem = group[(position - 1 + group.length) % group.length];
     const nextItem = group[(position + 1) % group.length];
-    const backHref = inProjects ? "./#projects" : "./#canvas";
+    const backHref = inProjects ? "./projects" : "./projects#canvas";
 
     const controls = el("div", "case-controls");
     const prevLink = el("a", "pill case-control", { href: `./cases/${prevItem.slug}`, "aria-label": "Предыдущий проект" });
@@ -487,12 +487,12 @@
     const closeLink = el("a", "pill case-close", { href: backHref, "aria-label": "Закрыть кейс" });
     closeLink.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
 
-    root.append(closeLink);
+    root.append(controls, closeLink);
 
     const layout = el("div", "case-layout");
     const stream = el("div", "case-stream");
     const aside = el("aside", "case-aside", { "aria-label": "О проекте" });
-    aside.append(controls, hero, info);
+    aside.append(hero, info);
     layout.append(stream, aside);
     root.append(layout);
 

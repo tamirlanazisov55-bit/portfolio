@@ -41,7 +41,7 @@ let workScrollFrame;
 const recentFooterArtifacts = [];
 const workCarouselState = new WeakMap();
 const footerArtifactImages = new Map();
-const isHomePage = location.pathname.endsWith("/") || location.pathname.endsWith("/index.html");
+const isHomePage = Boolean(document.querySelector(".hero"));
 const languageStorageKey = "portfolio-language";
 
 function getFooterArtifactSrc(artifactNumber, extension = "webp") {
@@ -587,15 +587,19 @@ function resetHomeState() {
   }
   updateNavIndicator();
 
-  history.replaceState(null, "", location.pathname);
+  history.replaceState(null, "", location.pathname + location.search);
   window.scrollTo(0, 0);
 }
 
 window.addEventListener("pageshow", () => {
-  if (isHomePage && location.hash) {
+  if (isHomePage && ["#projects", "#canvas"].includes(location.hash)) {
+    location.replace(`./projects${location.search}${location.hash === "#canvas" ? "#canvas" : ""}`);
+    return;
+  }
+  if (isHomePage && location.hash === "#contact") {
+    history.replaceState(null, "", location.pathname + location.search);
     updateDisplayScale();
-    const target = document.querySelector(location.hash);
-    if (target) requestAnimationFrame(() => target.scrollIntoView());
+    document.getElementById("contact")?.scrollIntoView({ behavior: "instant" });
     return;
   }
 
@@ -706,13 +710,13 @@ function updateNavIndicator() {
   }
 }
 
-const homeSections = isHomePage ? [...document.querySelectorAll(".home-projects[id], .footer-screen[id]")] : [];
+const homeSections = [...document.querySelectorAll(".home-projects[id], .footer-screen[id]")];
 
 for (const link of navLinks) {
   if (!link.getAttribute("href").endsWith("#contact")) continue;
   link.addEventListener("click", (event) => {
     const target = document.getElementById("contact");
-    if (!target || isHomePage) return;
+    if (!target || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     target.scrollIntoView({ behavior: "smooth" });
   });
@@ -724,13 +728,14 @@ function getHomeSectionHref() {
     const rect = section.getBoundingClientRect();
     return rect.top <= line && rect.bottom > line;
   });
-  return current ? `./#${current.id}` : "";
+  return current ? (current.id === "contact" ? "./#contact" : "./projects") : "";
 }
 
 function getRouteActiveHref() {
-  if (isHomePage) return getHomeSectionHref();
+  const sectionHref = getHomeSectionHref();
+  if (isHomePage || sectionHref === "./#contact") return sectionHref;
   const route = document.body.dataset.route;
-  if (route === "projects" || route === "canvas") return `./#${route}`;
+  if (route === "projects" || route === "canvas") return "./projects";
   if (route === "about" || route === "cv") return "./about";
   return "";
 }
@@ -749,7 +754,10 @@ function setRouteNavActive() {
   const routeHref = getRouteActiveHref();
 
   for (const item of navLinks) {
-    item.classList.toggle("is-active", Boolean(routeHref) && item.getAttribute("href") === routeHref);
+    const active = Boolean(routeHref) && item.getAttribute("href") === routeHref;
+    item.classList.toggle("is-active", active);
+    if (active) item.setAttribute("aria-current", routeHref.endsWith("#contact") ? "location" : "page");
+    else item.removeAttribute("aria-current");
   }
 
   updateNavIndicator();
