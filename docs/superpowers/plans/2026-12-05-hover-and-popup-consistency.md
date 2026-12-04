@@ -22,3 +22,6 @@ Replaced the solid white navigation/language indicators with dark CTA-like gradi
 
 ## Minimum mobile button height
 At widths up to 760px, buttons and button-style links have a minimum 60px height. Icon controls are 60×60px; logo/menu containers align with the enlarged language control. Adjusted menu placement, case-control spacing, slider containers and the footer speaker hit area. Checked all 14 cases plus home/about at 320, 375, 390, 430 and 760px, open menus and both popup types: visible buttons are at least 60px high, no horizontal overflow or overlapping case controls, the speaker fits, and image/video arrow geometry still matches. Mobile screenshots were inspected.
+
+## Equal vertical pill spacing
+Removed the asymmetric 10px/12px desktop and 13px/12px mobile text padding in navigation/language controls. Vertical spacing now comes from flex centering inside the existing minimum height; horizontal padding and moving indicator geometry stay unchanged. Chromium checked 320, 390, 760, 1440 and 2560px: top/bottom padding matches, text line centers differ by at most 0.24px from the button centers, mobile controls remain 60px high, and there is no horizontal overflow. Desktop/mobile screenshots inspected.

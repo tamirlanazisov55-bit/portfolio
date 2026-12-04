@@ -453,7 +453,7 @@ button {
   align-items: center;
   justify-content: center;
   min-height: 39px;
-  padding: 10px var(--spacing-padding-lg) var(--spacing-padding-sm);
+  padding: 0 var(--spacing-padding-lg);
   border-radius: 999px;
   color: var(--muted-on-dark);
   white-space: nowrap;
@@ -3197,7 +3197,7 @@ p.cv-item-title {
   .nav-pill a.nav-extra {
     justify-content: flex-start;
     min-height: 50px;
-    padding: 13px 16px 12px;
+    padding: 0 16px;
     border-radius: 16px;
     font-size: 20px;
     color: var(--muted-on-dark);
