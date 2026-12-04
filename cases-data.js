@@ -20,6 +20,7 @@
 window.CASES = [
   {
     slug: "redgevity",
+    country: "Германия",
     chips: { ru: ["UI/UX", "Дизайн-система", "AI"], en: ["UI/UX", "Design system", "AI"] },
     sections: ["projects"],
     hover: "./assets/video/redgevity-sequence.mp4",
@@ -209,6 +210,7 @@ window.CASES = [
   },
   {
     slug: "pt1",
+    country: "Россия",
     chips: { ru: ["Айдентика", "Веб", "Разработка"], en: ["Identity", "Web", "Dev"] },
     sections: ["projects"],
     hover: "fs_webp/92aeac257775127.6ae336d74c64f.png",
@@ -251,6 +253,7 @@ window.CASES = [
   },
   {
     slug: "kinescope",
+    country: "Россия",
     chips: { ru: ["Айдентика", "Веб"], en: ["Identity", "Web"] },
     sections: ["projects"],
     hover: "./assets/video/kinescope-hero.mp4",
@@ -291,6 +294,7 @@ window.CASES = [
   },
   {
     slug: "luminous-labs",
+    country: "Германия",
     ribbons: ["best"],
     chips: { ru: ["Айдентика", "Веб", "3D"], en: ["Identity", "Web", "3D"] },
     sections: ["projects"],
@@ -357,6 +361,7 @@ window.CASES = [
   },
   {
     slug: "monite",
+    country: "Германия",
     chips: { ru: ["Айдентика", "Веб", "Motion"], en: ["Identity", "Web", "Motion"] },
     sections: ["projects"],
     hover: "./assets/video/monite-logo.mp4",
@@ -444,6 +449,7 @@ window.CASES = [
   },
   {
     slug: "isptech",
+    country: "Россия",
     chips: { ru: ["Айдентика", "Веб"], en: ["Identity", "Web"] },
     sections: ["projects"],
     hover: "./assets/cases/isptech-hover.webp",
@@ -799,6 +805,7 @@ window.CASES = [
   },
   {
     slug: "turk",
+    country: "Россия",
     previewStack: ["./assets/canvas-stacks/turk-left-square.webp", "./assets/canvas-stacks/turk-center.webp", "./assets/canvas-stacks/turk-right.webp"],
     chips: { ru: ["AI", "Motion"], en: ["AI", "Motion"] },
     sections: ["canvas"],
@@ -827,6 +834,7 @@ window.CASES = [
   },
   {
     slug: "icons-challenge",
+    country: "Россия",
     previewStack: ["./assets/canvas-stacks/icons-left-square.webp", "./assets/canvas-stacks/icons-center.webp", "./assets/canvas-stacks/icons-right.webp"],
     chips: { ru: ["Иконки"], en: ["Icons"] },
     sections: ["canvas"],

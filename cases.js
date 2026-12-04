@@ -379,7 +379,7 @@
     if (count) count.textContent = String(list.length).padStart(2, "0");
 
     for (const item of list) {
-      const card = el("a", "project-card", { href: `./cases/${item.slug}` });
+      const card = el("a", "project-card", { href: `./cases/${item.slug}`, "aria-label": item.title });
 
       const media = el("div", "project-card-media");
       const hasStack = section === "canvas" && Array.isArray(item.previewStack) && item.previewStack.length === 3;
@@ -422,13 +422,16 @@
         media.append(tags);
       }
 
-      const head = el("div", "project-card-head");
-      const name = i18n("h2", "type-body-s", item.titleEn ? { ru: item.title, en: item.titleEn } : item.title);
-      const year = el("span", "type-body-s project-card-year");
-      year.textContent = item.year;
-      head.append(name, year);
+      // Подпись живёт внутри карточки и проявляется на ховере:
+      // слева название, справа страна компании
+      const caption = el("div", "project-card-caption");
+      caption.append(i18n("span", "project-card-name", item.titleEn ? { ru: item.title, en: item.titleEn } : item.title));
+      if (item.country) {
+        caption.append(i18n("span", "project-card-country", item.country));
+      }
+      media.append(caption);
 
-      card.append(media, head, i18n("p", "type-body-s project-card-subtitle", item.subtitle));
+      card.append(media);
       root.append(card);
     }
   }
@@ -459,15 +462,9 @@
     // Hero
     const hero = el("section", "case-hero");
     const inProjects = (item.sections || ["projects"]).includes("projects");
-    const back = el("a", "case-back type-button", { href: inProjects ? "./#projects" : "./#canvas" });
-    const arrow = el("span", "case-back-arrow", { "aria-hidden": "true" });
-    arrow.textContent = "←";
-    back.append(arrow, i18n("span", "", inProjects ? ui.back : ui.backCanvas));
     const title = item.titleEn ? i18n("h1", "case-title", { ru: item.title, en: item.titleEn }) : el("h1", "case-title");
     if (!item.titleEn) title.textContent = item.title;
-    const titleBadges = ribbonBadges(item, "case-title-ribbons");
-    if (titleBadges) title.append(titleBadges);
-    hero.append(back, title, i18n("p", "type-body-l case-subtitle", item.subtitle));
+    hero.append(title);
 
     // Info: summary + meta
     const info = el("section", "case-info");
@@ -529,6 +526,26 @@
     });
 
     // Раскладка как у Креминского: слева поток медиа, справа липкая панель с инфо
+    // Кнопки поверх кейса: шаг назад/вперёд по проектам и закрытие.
+    // Верхние плашки с лого на кейсе скрыты, поэтому навигация живёт здесь.
+    const group = cases.filter((entry) => (entry.sections || ["projects"]).includes(inProjects ? "projects" : "canvas"));
+    const position = group.indexOf(item);
+    const prevItem = group[(position - 1 + group.length) % group.length];
+    const nextItem = group[(position + 1) % group.length];
+    const backHref = inProjects ? "./#projects" : "./#canvas";
+
+    const controls = el("div", "case-controls");
+    const prevLink = el("a", "pill case-control", { href: `./cases/${prevItem.slug}`, "aria-label": "Предыдущий проект" });
+    prevLink.textContent = "←";
+    const nextLink = el("a", "pill case-control", { href: `./cases/${nextItem.slug}`, "aria-label": "Следующий проект" });
+    nextLink.textContent = "→";
+    controls.append(prevLink, nextLink);
+
+    const closeLink = el("a", "pill case-close", { href: backHref, "aria-label": "Закрыть кейс" });
+    closeLink.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
+
+    root.append(controls, closeLink);
+
     const layout = el("div", "case-layout");
     const stream = el("div", "case-stream");
     const aside = el("aside", "case-aside", { "aria-label": "О проекте" });
@@ -556,23 +573,6 @@
       }
       credits.append(list);
       stream.append(credits);
-    }
-
-    // Next project
-    const group = cases.filter((entry) => (entry.sections || ["projects"]).includes(inProjects ? "projects" : "canvas"));
-    const next = group[(group.indexOf(item) + 1) % group.length];
-    if (next && next !== item) {
-      const nav = el("nav", "case-next", { "aria-label": "Next project" });
-      nav.append(i18n("p", "type-body-s case-next-label", ui.next));
-      const card = el("a", "case-next-card", { href: `./cases/${next.slug}` });
-      const text = el("div", "case-next-text");
-      const nextTitle = i18n("span", "case-next-title", next.titleEn ? { ru: next.title, en: next.titleEn } : next.title);
-      text.append(nextTitle, i18n("span", "type-body-l case-next-subtitle", next.subtitle));
-      const thumb = el("div", "case-next-thumb");
-      thumb.append(el("img", "", { src: resolveSrc(next.cover), alt: next.title, loading: "lazy", decoding: "async" }));
-      card.append(text, thumb);
-      nav.append(card);
-      stream.append(nav);
     }
 
     // Кнопка в меню: «Сайт», если у проекта есть сайт, иначе «Кейс» (Behance / Medium)
