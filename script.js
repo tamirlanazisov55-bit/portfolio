@@ -79,7 +79,7 @@ function getSoundElement() {
   if (!soundState.element) {
     const audio = new Audio("./assets/sounds/click.wav");
     audio.preload = "auto";
-    audio.volume = 0.85;
+    audio.volume = 0.56;
     soundState.element = audio;
   }
   return soundState.element;

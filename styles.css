@@ -1525,7 +1525,7 @@ html.is-long-page {
 
 .projects-page,
 .case-main {
-  --page-pad: calc(8px * var(--display-scale));
+  --page-pad: calc(50px * var(--display-scale));
   --grid-gap: calc(8px * var(--display-scale));
   --card-radius: calc(4px * var(--display-scale));
   position: relative;
@@ -3710,9 +3710,7 @@ h2.cv-label {
 /* На страницах кейсов часы-строка больше не висят поверх медиа
    (в двухколоночной раскладке они перекрывали картинки) — ставим их в поток. */
 .meta.meta-inline {
-  position: static;
-  transform: none;
-  margin: calc(72px * var(--display-scale)) auto calc(48px * var(--display-scale));
+  position: fixed;
 }
 
 /* В потоке медиа элементы идут с воздухом между собой, как у Креминского */
@@ -3809,7 +3807,7 @@ body[data-case] .case-main {
   --page-pad: calc(28px * var(--display-scale));
   --case-aside-w: calc(368px * var(--display-scale));
   --case-gap: calc(40px * var(--display-scale));
-  padding-top: calc(96px * var(--display-scale));
+  padding-top: calc(28px * var(--display-scale));
 }
 
 body[data-case] .case-layout {
@@ -3827,10 +3825,6 @@ body[data-case] .case-layout {
   background: rgb(13 13 13 / 97%);
 }
 
-.case-control,
-.case-close {
-  background: rgb(13 13 13 / 92%);
-}
 
 
 /* ==========================================================================
@@ -3967,5 +3961,189 @@ h2.cv-label,
   .case-controls {
     left: auto;
     right: calc(var(--page-pad) + calc(52px * var(--display-scale)));
+  }
+}
+
+
+/* На страницах кейсов часы остаются в потоке — иначе висят поверх медиа */
+body[data-case] .meta.meta-inline {
+  position: static;
+  transform: none;
+  margin: calc(72px * var(--display-scale)) auto calc(48px * var(--display-scale));
+}
+
+/* ==========================================================================
+   Страница «Обо мне»: узкая текстовая колонка без линий и рамок
+   (по референсам dmcg.co/about и samoïlova).
+   ========================================================================== */
+
+.about-page {
+  width: min(100%, calc(620px * var(--display-scale)));
+  margin: 0 auto;
+  padding: calc(120px * var(--display-scale)) 0 calc(160px * var(--display-scale));
+  color: var(--ink-body);
+}
+
+.about-head {
+  margin-bottom: calc(64px * var(--display-scale));
+}
+
+.about-name {
+  margin: 0;
+  color: var(--ink-heading);
+  font-size: calc(40px * var(--display-scale));
+  font-weight: var(--font-medium);
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+}
+
+.about-role {
+  margin: calc(14px * var(--display-scale)) 0 0;
+  color: var(--muted-ink);
+  font-size: calc(16px * var(--display-scale));
+}
+
+.about-actions {
+  margin-top: calc(28px * var(--display-scale));
+}
+
+.about-block + .about-block {
+  margin-top: calc(72px * var(--display-scale));
+}
+
+.about-lead {
+  margin: 0;
+  color: var(--ink-body);
+  font-size: calc(20px * var(--display-scale));
+  line-height: 1.45;
+}
+
+.about-title {
+  margin: 0 0 calc(24px * var(--display-scale));
+  color: var(--ink-heading);
+  font-size: calc(15px * var(--display-scale));
+  font-weight: var(--font-medium);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.about-job + .about-job {
+  margin-top: calc(32px * var(--display-scale));
+}
+
+.about-job-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(16px * var(--display-scale));
+}
+
+.about-job-title {
+  margin: 0;
+  color: var(--ink-heading);
+  font-size: calc(18px * var(--display-scale));
+  font-weight: var(--font-medium);
+}
+
+.about-job-date {
+  color: var(--muted-ink);
+  font-size: calc(14px * var(--display-scale));
+  white-space: nowrap;
+}
+
+.about-job-place {
+  margin: calc(4px * var(--display-scale)) 0 0;
+  color: var(--muted-ink);
+  font-size: calc(15px * var(--display-scale));
+}
+
+.about-list {
+  margin: calc(14px * var(--display-scale)) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-body);
+  font-size: calc(15px * var(--display-scale));
+  line-height: 1.45;
+}
+
+.about-list li {
+  position: relative;
+  padding-left: 1.1em;
+}
+
+.about-list li + li {
+  margin-top: calc(6px * var(--display-scale));
+}
+
+.about-list li::before {
+  position: absolute;
+  left: 0;
+  color: var(--muted-ink);
+  content: "—";
+}
+
+.about-facts {
+  margin: 0;
+  font-size: calc(15px * var(--display-scale));
+}
+
+.about-fact {
+  display: grid;
+  grid-template-columns: calc(150px * var(--display-scale)) 1fr;
+  gap: calc(16px * var(--display-scale));
+}
+
+.about-fact + .about-fact {
+  margin-top: calc(8px * var(--display-scale));
+}
+
+.about-fact dt {
+  color: var(--muted-ink);
+}
+
+.about-fact dd {
+  margin: 0;
+  color: var(--ink-body);
+}
+
+.about-edu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(15px * var(--display-scale));
+  line-height: 1.5;
+}
+
+.about-edu li + li {
+  margin-top: calc(6px * var(--display-scale));
+}
+
+.about-edu span:first-child {
+  color: var(--ink-heading);
+}
+
+.about-muted {
+  color: var(--muted-ink);
+}
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8px * var(--display-scale)) calc(20px * var(--display-scale));
+  font-size: calc(16px * var(--display-scale));
+}
+
+@media (max-width: 760px) {
+  .about-page {
+    padding-top: calc(96px * var(--display-scale));
+  }
+
+  .about-fact {
+    grid-template-columns: 1fr;
+    gap: calc(2px * var(--display-scale));
+  }
+
+  .about-fact + .about-fact {
+    margin-top: calc(14px * var(--display-scale));
   }
 }
