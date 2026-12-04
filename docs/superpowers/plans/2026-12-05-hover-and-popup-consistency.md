@@ -25,3 +25,8 @@ At widths up to 760px, buttons and button-style links have a minimum 60px height
 
 ## Equal vertical pill spacing
 Removed the asymmetric 10px/12px desktop and 13px/12px mobile text padding in navigation/language controls. Vertical spacing now comes from flex centering inside the existing minimum height; horizontal padding and moving indicator geometry stay unchanged. Chromium checked 320, 390, 760, 1440 and 2560px: top/bottom padding matches, text line centers differ by at most 0.24px from the button centers, mobile controls remain 60px high, and there is no horizontal overflow. Desktop/mobile screenshots inspected.
+
+## Active-background border-box correction
+The user screenshot revealed that the active background itself was offset, independently of label padding. Pseudo-elements were still content-box: adding a 1px border increased their rendered height by 2px, leaving 5px above and 3px below. Set border-box explicitly on navigation/language indicators. Also subtract the navigation border from the indicator X calculation so the background aligns exactly with the selected link.
+
+Chromium reproduced the old 5px/3px gaps by restoring content-box, then verified 5px/5px at 320, 390, 760 and 1440px and equal scaled gaps at 2560px. Verified indicator height/Y and navigation width/X against the actual selected control, Ru/En switching and Projects/About. Screenshot inspected.

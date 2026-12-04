@@ -699,7 +699,8 @@ function updateNavIndicator() {
   const navRect = navPill.getBoundingClientRect();
   const linkRect = activeLink.getBoundingClientRect();
   const scale = getDisplayScale();
-  const activeX = (linkRect.left - navRect.left + navPill.scrollLeft) / scale;
+  // Absolute positioning starts inside the pill border, unlike bounding rects.
+  const activeX = (linkRect.left - navRect.left) / scale + navPill.scrollLeft - navPill.clientLeft;
 
   navPill.style.setProperty("--nav-active-x", `${activeX}px`);
   if (!wasActive) navPill.classList.add("is-indicator-entering");

@@ -426,6 +426,7 @@ button {
 }
 
 .nav-pill::before {
+  box-sizing: border-box;
   position: absolute;
   top: var(--space-050);
   left: 0;
@@ -520,6 +521,7 @@ button {
 }
 
 .language-switch::before {
+  box-sizing: border-box;
   position: absolute;
   top: var(--space-050);
   left: var(--space-050);
