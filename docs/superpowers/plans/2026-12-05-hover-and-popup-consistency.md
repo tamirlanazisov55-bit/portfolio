@@ -11,3 +11,8 @@ Image and video navigation arrows share fixed viewport positions, vertical cente
 
 ## Build
 The existing build, JavaScript syntax checks and git diff --check pass. Publish directly to main under the user's standing instruction, then check the live domain.
+
+## Perceptual cascade timing follow-up
+The individual sounds now fire on the first rendered frame where each picture becomes visibly present (its opacity multiplied by the orbit wrapper's opacity reaches 0.5). This replaces transition-start events, which occurred while the pictures were still nearly transparent. Each image keeps one distinct short SND01 sample; it rearms only after it has fully disappeared (effective opacity <=0.02). The CSS choreography stays unchanged. Frame observation stops on pointer leave, mute and page hide.
+
+Chromium verified six distinct single sounds at effective image opacity 0.515–0.541, no repeats on held hover or quick reentry, no sounds for a reveal interrupted before visibility, one new sound per fully new reveal, mute and no JS errors.

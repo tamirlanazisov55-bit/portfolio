@@ -113,7 +113,7 @@
   window.addEventListener('storage', event => {
     if (event.key === storageKey || event.key === null) setEnabled(event.key === null || event.newValue !== 'false', false);
   });
-  window.addEventListener('pagehide', () => { for (const voice of active) { try { voice.stop(); } catch {} } });
+  window.addEventListener('pagehide', () => { cancelPortraitSounds(); for (const voice of active) { try { voice.stop(); } catch {} } });
   function interactionSound(button, afterAction = false) {
     if (button.matches('.language-option')) return 'select';
     if (button.matches('.case-control, .case-slider-btn, .case-lightbox-btn, .film-player-prev, .film-player-next')) return 'swipe';
@@ -154,30 +154,48 @@
   });
   const portrait = document.querySelector('.portrait-stage');
   let portraitGeneration = 0;
+  let portraitFrame = 0;
   function cancelPortraitSounds() {
     portraitGeneration += 1;
+    if (portraitFrame) cancelAnimationFrame(portraitFrame);
+    portraitFrame = 0;
   }
   if (portrait) {
     const sounds = ['tap_01', 'tap_02', 'tap_03', 'tap_04', 'tap_05', 'type_01'];
     const items = [...portrait.querySelectorAll('.orbit-item')].sort((a, b) =>
       Number(getComputedStyle(a).getPropertyValue('--orbit-index')) - Number(getComputedStyle(b).getPropertyValue('--orbit-index')));
-    const soundForItem = new Map(items.map((item, index) => [item, sounds[index]]));
-    let playedItems = new Set();
+    const orbit = portrait.querySelector('.avatar-orbit');
+    const visibleOpacity = 0.5;
+    const playedItems = new Set();
+    const opacityOf = element => Number(getComputedStyle(element).opacity);
     portrait.addEventListener('pointerenter', event => {
       if (event.pointerType === 'touch') return;
       cancelPortraitSounds();
-      playedItems = new Set();
-      // Decode before the first rendered transition frame to avoid initial audio lag.
-      if (enabled) sounds.forEach(bufferFor);
-    });
-    portrait.addEventListener('transitionstart', event => {
-      if (event.propertyName !== 'transform' || !soundForItem.has(event.target)) return;
-      if (!portrait.matches(':hover') || playedItems.has(event.target)) return;
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      playedItems.add(event.target);
+      if (!enabled || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const generation = portraitGeneration;
-      play(soundForItem.get(event.target), 0.055, false,
-        () => generation === portraitGeneration && portrait.matches(':hover'));
+      const relevant = () => generation === portraitGeneration && portrait.matches(':hover');
+      sounds.forEach(bufferFor);
+      // Rearm only after an image has actually disappeared, not on every pointer entry.
+      const initialGroupOpacity = opacityOf(orbit);
+      for (const item of items) {
+        const opacity = opacityOf(item) * initialGroupOpacity;
+        if (opacity <= 0.02) playedItems.delete(item);
+        else if (opacity >= visibleOpacity) playedItems.add(item);
+      }
+      const followReveal = () => {
+        portraitFrame = 0;
+        if (!enabled || !relevant()) return;
+        const groupOpacity = opacityOf(orbit);
+        items.forEach((item, index) => {
+          if (playedItems.has(item) || opacityOf(item) * groupOpacity < visibleOpacity) return;
+          playedItems.add(item);
+          // Both the image and its parent fade in: sound when the image is visible,
+          // once per reveal, rather than at an invisible transition start.
+          play(sounds[index], 0.055, false, relevant);
+        });
+        if (playedItems.size < items.length) portraitFrame = requestAnimationFrame(followReveal);
+      };
+      portraitFrame = requestAnimationFrame(followReveal);
     });
     portrait.addEventListener('pointerleave', cancelPortraitSounds);
   }
