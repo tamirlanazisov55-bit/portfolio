@@ -4,16 +4,12 @@
 
   const ui = {
     case: { ru: "Кейс", en: "Case" },
-    back: { ru: "Проекты", en: "Projects" },
-    backCanvas: { ru: "Холст", en: "Canvas" },
     year: { ru: "Год", en: "Year" },
     role: { ru: "Роль", en: "Role" },
     client: { ru: "Клиент", en: "Client" },
     scope: { ru: "Задачи", en: "Scope" },
     links: { ru: "Ссылки", en: "Links" },
     website: { ru: "Сайт", en: "Website" },
-    team: { ru: "Команда", en: "Team" },
-    next: { ru: "Следующий проект", en: "Next project" },
     soon: {
       ru: "Подробный кейс готовится — пока можно посмотреть живой сайт.",
       en: "A detailed case study is on the way — meanwhile, check out the live website.",
@@ -503,24 +499,6 @@
     if (item.article) stream.append(renderArticle(item));
     else if (media.childNodes.length) stream.append(media);
     stream.append(...grids);
-
-    // Credits
-    if (item.credits && item.credits.length) {
-      const credits = el("section", "case-credits");
-      credits.append(i18n("h2", "type-body-l", ui.team));
-      const list = el("dl", "case-credits-list");
-      for (const [role, names] of item.credits) {
-        const row = el("div", "case-meta-row");
-        const dt = el("dt", "type-body-s");
-        dt.textContent = role;
-        const dd = el("dd", "type-body-s");
-        dd.textContent = names;
-        row.append(dt, dd);
-        list.append(row);
-      }
-      credits.append(list);
-      stream.append(credits);
-    }
 
     // Кнопка в меню: «Сайт», если у проекта есть сайт, иначе «Кейс» (Behance / Medium)
     const navPill = document.querySelector(".nav-pill");

@@ -281,6 +281,7 @@ const copy = {
     "about.contacts.title": "Контакты",
     "about.contacts.linkedin": "Linkedin",
     "footer.title": "Есть проект или вопрос?",
+    "footer.telegram": "Написать в Telegram",
   },
   en: {
     "nav.about": "About",
@@ -301,6 +302,7 @@ const copy = {
     "about.contacts.title": "Contacts",
     "about.contacts.linkedin": "LinkedIn",
     "footer.title": "Do you have a project or question?",
+    "footer.telegram": "Write on Telegram",
   },
 };
 

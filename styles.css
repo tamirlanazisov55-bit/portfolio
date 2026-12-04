@@ -62,7 +62,7 @@
   --muted-ink: rgb(28 28 28 / 44%);
   --muted-on-dark: rgb(255 255 255 / 32%);
   --role: rgb(0 0 0 / 32%);
-  --pill-shadow: 0 1px 2px rgb(0 0 0 / 16%);
+  --pill-shadow: none;
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-soft-blur-in: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-apple-panel: cubic-bezier(0.16, 1, 0.3, 1);
@@ -1633,18 +1633,6 @@ html.is-long-page {
   letter-spacing: var(--type-section-title-tracking);
 }
 
-.meta.meta-inline {
-  position: relative;
-  bottom: auto;
-  left: auto;
-  z-index: 0;
-  justify-content: center;
-  margin: calc(96px * var(--display-scale)) auto 0;
-  padding-bottom: calc(34px * var(--display-scale));
-  transform: none;
-  font-size: calc(var(--type-button-size) * var(--display-scale));
-}
-
 /* ---------- Case page ---------- */
 
 .case-page {
@@ -2640,11 +2628,6 @@ html[lang="ru"] .only-en {
   color: #fff;
   font-size: calc(var(--type-body-s-size) * var(--display-scale));
   text-decoration: none;
-  transition: opacity 250ms ease;
-}
-
-.cv-button:hover {
-  opacity: 0.8;
 }
 
 .cv-contacts,
@@ -3248,18 +3231,6 @@ p.cv-item-title {
     bottom: 24px;
   }
 
-  .meta.meta-inline {
-    position: relative;
-    bottom: auto;
-    left: auto;
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    margin: 48px 0 0;
-    padding: 0 0 28px;
-    transform: none;
-  }
-
   .work-actions {
     bottom: 24px;
   }
@@ -3693,12 +3664,6 @@ h2.cv-label {
   }
 }
 
-/* На страницах кейсов часы-строка больше не висят поверх медиа
-   (в двухколоночной раскладке они перекрывали картинки) — ставим их в поток. */
-.meta.meta-inline {
-  position: fixed;
-}
-
 /* В потоке медиа элементы идут с воздухом между собой, как у Креминского */
 .case-stream .case-media,
 .case-stream .case-article {
@@ -3940,13 +3905,6 @@ h2.cv-label,
   }
 }
 
-
-/* На страницах кейсов часы остаются в потоке — иначе висят поверх медиа */
-body[data-case] .meta.meta-inline {
-  position: static;
-  transform: none;
-  margin: calc(72px * var(--display-scale)) auto calc(48px * var(--display-scale));
-}
 
 /* ==========================================================================
    Страница «Обо мне»: узкая текстовая колонка без линий и рамок
