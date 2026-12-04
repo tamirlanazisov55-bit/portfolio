@@ -1596,16 +1596,6 @@ html.is-long-page {
     filter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.project-card-media {
-  box-shadow: 0 16px 56px -16px rgb(20 18 40 / 0%);
-  transition: box-shadow 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.project-card:hover .project-card-media,
-.project-card:focus-visible .project-card-media {
-  box-shadow: 0 16px 56px -16px rgb(20 18 40 / 16%);
-}
-
 .project-card-cta {
   position: absolute;
   top: calc(12px * var(--display-scale));
@@ -2083,11 +2073,11 @@ html.is-long-page {
 .project-card-tag {
   display: inline-flex;
   align-items: center;
-  padding: calc(4px * var(--display-scale)) calc(9px * var(--display-scale)) calc(3px * var(--display-scale));
-  border-radius: 999px;
+  padding: calc(6px * var(--display-scale)) calc(12px * var(--display-scale)) calc(5px * var(--display-scale));
+  border-radius: 0;
   background: #000;
-  color: #fcfcfc;
-  font-size: calc(12px * var(--display-scale));
+  color: rgb(252 252 252 / 60%);
+  font-size: calc(13.5px * var(--display-scale));
   line-height: 1;
   opacity: 0;
   transform: translate3d(0, -6px, 0);
@@ -3557,14 +3547,10 @@ p.cv-item-title {
   transition: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .project-card-stacked:hover .project-stack-left { transform: translate(-56%, -52%) rotate(-19deg); }
-  .project-card-stacked:hover .project-stack-center { transform: translate(-50%, -53%) rotate(-1deg); }
-  .project-card-stacked:hover .project-stack-right { transform: translate(-44%, -51%) rotate(6deg); }
+  /* Намеренно без движения: стопка остаётся на месте, проявляется только подпись */
 }
 .project-card-stacked:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; border-radius: 8px; }
-.project-card-stacked:focus-visible .project-stack-left { transform: translate(-56%, -52%) rotate(-19deg); }
-.project-card-stacked:focus-visible .project-stack-center { transform: translate(-50%, -53%) rotate(-1deg); }
-.project-card-stacked:focus-visible .project-stack-right { transform: translate(-44%, -51%) rotate(6deg); }
+
 @media (prefers-reduced-motion: reduce) {
   .project-stack-layer { transition: none; }
   .project-card-stacked:hover .project-stack-layer,
@@ -3877,4 +3863,66 @@ body[data-case] .topbar {
   .project-card-caption::before {
     opacity: 1;
   }
+}
+
+
+/* Кейс: контент начинается сразу под кнопками и выровнен с ними по краям */
+body[data-case] .case-main {
+  --page-pad: calc(28px * var(--display-scale));
+  padding-top: calc(96px * var(--display-scale));
+}
+
+/* ---- 5. плашки темнее на 30% ---- */
+.pill {
+  background: rgb(13 13 13 / 92%);
+}
+
+.pill:hover,
+.pill:focus-within {
+  background: rgb(13 13 13 / 97%);
+}
+
+.case-control,
+.case-close {
+  background: rgb(13 13 13 / 92%);
+}
+
+
+/* Кнопка Telegram в футере вместо адреса почты */
+.footer-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10px * var(--display-scale));
+  padding: calc(14px * var(--display-scale)) calc(24px * var(--display-scale));
+  color: #fff;
+  font-size: calc(var(--type-body-l-size) * var(--display-scale));
+  font-weight: var(--font-regular);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+
+.footer-cta-arrow {
+  font-size: 0.9em;
+  opacity: 0.7;
+  transition: transform var(--motion-fast) var(--ease-in-out-quart);
+}
+
+.footer-cta:hover .footer-cta-arrow,
+.footer-cta:focus-visible .footer-cta-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* «Холст»: стопка не занимает всю площадь карточки, поэтому градиент-подложка
+   под подписью читается серой плашкой. Убираем её и делаем подпись тёмной. */
+.project-card-stacked .project-card-caption::before {
+  display: none;
+}
+
+.project-card-stacked .project-card-caption {
+  color: var(--ink-heading);
+  text-shadow: none;
+}
+
+.project-card-stacked .project-card-country {
+  color: var(--muted-ink);
 }
