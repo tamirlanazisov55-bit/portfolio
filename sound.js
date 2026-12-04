@@ -1,7 +1,7 @@
 // SND01 “sine” — Yasuhiro Tsuchiya / SND (snd.dev). See assets/sounds/sine/README.md.
 (() => {
   const storageKey = 'portfolio-sound-enabled';
-  const files = ['button', 'select', 'tap_01', 'swipe', 'transition_up', 'transition_down', 'toggle_on', 'toggle_off'];
+  const files = ['button', 'select', 'tap_01', 'tap_02', 'tap_03', 'tap_04', 'tap_05', 'type_01', 'swipe', 'transition_up', 'transition_down', 'toggle_on', 'toggle_off'];
   let enabled = true;
   try { enabled = localStorage.getItem(storageKey) !== 'false'; } catch {}
   let context;
@@ -161,14 +161,14 @@
       cancelPortraitSounds();
       const generation = portraitGeneration;
       const relevant = () => generation === portraitGeneration && portrait.matches(':hover');
-      play('transition_up', 0.12, false, relevant);
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const stagger = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-avatar-stagger')) || 70;
-      const indices = new Set([...portrait.querySelectorAll('.orbit-item')].map(item => Number(getComputedStyle(item).getPropertyValue('--orbit-index')) || 0));
-      for (const index of indices) {
+      const sounds = ['tap_01', 'tap_02', 'tap_03', 'tap_04', 'tap_05', 'type_01'];
+      for (const item of portrait.querySelectorAll('.orbit-item')) {
+        const index = Number(getComputedStyle(item).getPropertyValue('--orbit-index')) || 0;
         const timer = setTimeout(() => {
           portraitTimers.delete(timer);
-          play('tap_01', 0.055, false, relevant);
+          play(sounds[index], 0.055, false, relevant);
         }, index * stagger + 40);
         portraitTimers.add(timer);
       }

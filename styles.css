@@ -706,7 +706,7 @@ button {
 }
 
 .orbit-item-3 {
-  --orbit-index: 2;
+  --orbit-index: 3;
   --orbit-from-x: -16px;
   --orbit-from-y: 125px;
   top: -18px;
@@ -729,7 +729,7 @@ button {
 }
 
 .orbit-item-4 {
-  --orbit-index: 3;
+  --orbit-index: 4;
   --orbit-from-x: -107px;
   --orbit-from-y: 85px;
   top: 21.94px;
@@ -749,7 +749,7 @@ button {
 }
 
 .orbit-item-5 {
-  --orbit-index: 4;
+  --orbit-index: 5;
   --orbit-from-x: -143px;
   --orbit-from-y: -2px;
   top: 109px;

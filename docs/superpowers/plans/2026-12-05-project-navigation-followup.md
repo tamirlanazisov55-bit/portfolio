@@ -17,3 +17,5 @@ Validation:
 - With autoplay allowed, reload then hover plays the logo sound after its 560ms animation and plays the portrait/orbit cascade with no preliminary click. Muting suppresses these sounds.
 - With strict autoplay, the first speaker click activates audio and the next click mutes it. Browser autoplay restrictions are respected rather than bypassed.
 - Film preview play glyph is the original Hairline solid SVG. Build, JS syntax and git diff --check pass.
+
+Cascade sound follow-up: removed the shared portrait transition sound. Each of the six orbit pictures now has its own sequential reveal index and a different SND01 sine sample (tap_01 through tap_05, then type_01). Chromium verified six distinct decoded samples in reveal order at roughly 70ms intervals, no additional portrait sound, cancellation on pointer leave, mute and no JS errors.
