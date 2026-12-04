@@ -71,7 +71,7 @@ preloadFooterArtifacts();
    «Смотреть кейс» (по макету: 37px высотой, radius 999, чёрный 40%,
    backdrop blur 24px, белый текст 100%).
    -------------------------------------------------------------------------- */
-const caseCursor = { element: null, target: null, frame: 0, x: 0, y: 0 };
+const caseCursor = { element: null, target: null, frame: 0, x: 0, y: 0, scale: 1 };
 
 function ensureCaseCursor() {
   if (caseCursor.element) return caseCursor.element;
@@ -89,16 +89,24 @@ function caseCursorLabel() {
   return caseCursorLabels[document.documentElement.lang === "en" ? "en" : "ru"];
 }
 
+function readDisplayScale() {
+  const value = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue("--display-scale"),
+  );
+  return Number.isFinite(value) && value > 0 ? value : 1;
+}
+
 function moveCaseCursor() {
   caseCursor.frame = 0;
   const pill = caseCursor.element;
   if (!pill) return;
-  pill.style.transform = `translate3d(${caseCursor.x}px, ${caseCursor.y}px, 0) translate(-50%, -50%)`;
+  pill.style.transform = `translate3d(${caseCursor.x}px, ${caseCursor.y}px, 0) translate(-50%, -50%) scale(${caseCursor.scale})`;
 }
 
 function showCaseCursor(event) {
   const pill = ensureCaseCursor();
   pill.textContent = caseCursorLabel();
+  caseCursor.scale = readDisplayScale();
   caseCursor.x = event.clientX;
   caseCursor.y = event.clientY;
   if (!caseCursor.frame) caseCursor.frame = requestAnimationFrame(moveCaseCursor);
