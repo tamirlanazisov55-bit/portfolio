@@ -3745,71 +3745,8 @@ body[data-case] .meta.meta-inline {
 .case-article-p,
 .case-article-list,
 .case-article-quote p,
-.project-card-name,
-.project-card-country {
-  font-weight: var(--font-regular);
-}
-
-/* ==========================================================================
-   Карточка проекта: подпись только на ховере (имя слева, страна справа).
-   Блок под карточкой убран, отступы сетки равны боковым.
-   ========================================================================== */
-
-.project-card-caption {
-  position: absolute;
-  top: calc(12px * var(--display-scale));
-  right: calc(12px * var(--display-scale));
-  left: calc(12px * var(--display-scale));
-  z-index: 3;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: calc(12px * var(--display-scale));
-  color: #fff;
-  font-size: calc(14px * var(--display-scale));
-  text-shadow: 0 1px 12px rgb(0 0 0 / 35%);
-  opacity: 0;
-  transform: translate3d(0, -6px, 0);
-  transition:
-    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
-/* затемнение под подписью, чтобы читалась на светлых обложках */
-.project-card-caption::before {
-  position: absolute;
-  top: calc(-12px * var(--display-scale));
-  right: calc(-12px * var(--display-scale));
-  left: calc(-12px * var(--display-scale));
-  height: calc(104px * var(--display-scale));
-  background: linear-gradient(0deg, rgb(0 0 0 / 0%), rgb(0 0 0 / 58%));
-  content: "";
-  opacity: 0;
-  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-  z-index: -1;
-}
-
-.project-card:hover .project-card-caption,
-.project-card:focus-visible .project-card-caption {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-
-.project-card:hover .project-card-caption::before,
-.project-card:focus-visible .project-card-caption::before {
-  opacity: 1;
-}
-
 .project-card-name {
-  font-size: calc(15px * var(--display-scale));
-}
-
-.project-card-country {
-  color: rgb(255 255 255 / 68%);
-  font-size: calc(13px * var(--display-scale));
-  white-space: nowrap;
+  font-weight: var(--font-regular);
 }
 
 /* ==========================================================================
@@ -3912,17 +3849,78 @@ body[data-case] .case-main {
   transform: translate(2px, -2px);
 }
 
-/* «Холст»: стопка не занимает всю площадь карточки, поэтому градиент-подложка
-   под подписью читается серой плашкой. Убираем её и делаем подпись тёмной. */
-.project-card-stacked .project-card-caption::before {
-  display: none;
+
+/* ==========================================================================
+   Карточка проекта: на ховере медиа сжимается по высоте снизу, а в
+   освободившейся полосе проявляется название (как у kreminskyi.com).
+   Теней и смещений нет — только подрезка высоты и подпись.
+   ========================================================================== */
+
+.project-card {
+  position: relative;
+  padding-bottom: calc(34px * var(--display-scale));
 }
 
-.project-card-stacked .project-card-caption {
+.project-card-media {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-card:hover .project-card-media,
+.project-card:focus-visible .project-card-media {
+  clip-path: inset(0 0 calc(34px * var(--display-scale)) 0);
+}
+
+.project-card-caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  height: calc(34px * var(--display-scale));
   color: var(--ink-heading);
-  text-shadow: none;
+  font-size: calc(14px * var(--display-scale));
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 
-.project-card-stacked .project-card-country {
-  color: var(--muted-ink);
+.project-card:hover .project-card-caption,
+.project-card:focus-visible .project-card-caption {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* На тач-устройствах ховера нет — подпись видна сразу */
+@media (hover: none), (max-width: 760px) {
+  .project-card-caption {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Чтобы сжатие снизу не подрезало теги, на ховере они поднимаются вместе
+   с краем картинки */
+.project-card .project-card-tags {
+  transition: bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-card:hover .project-card-tags,
+.project-card:focus-visible .project-card-tags {
+  bottom: calc(46px * var(--display-scale));
+}
+
+/* «Холст»: стопка занимает не всю площадь карточки, поэтому подпись ставим
+   прямо под её нижним краем, а не у края карточки */
+.project-card-stacked .project-card-caption {
+  top: calc(76% - calc(34px * var(--display-scale)));
+  bottom: auto;
+}
+
+.project-card-stacked {
+  padding-bottom: calc(34px * var(--display-scale));
 }

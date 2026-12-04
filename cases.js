@@ -422,16 +422,11 @@
         media.append(tags);
       }
 
-      // Подпись живёт внутри карточки и проявляется на ховере:
-      // слева название, справа страна компании
+      // Подпись лежит под карточкой в полосе, которая освобождается на ховере
       const caption = el("div", "project-card-caption");
       caption.append(i18n("span", "project-card-name", item.titleEn ? { ru: item.title, en: item.titleEn } : item.title));
-      if (item.country) {
-        caption.append(i18n("span", "project-card-country", item.country));
-      }
-      media.append(caption);
 
-      card.append(media);
+      card.append(media, caption);
       root.append(card);
     }
   }
