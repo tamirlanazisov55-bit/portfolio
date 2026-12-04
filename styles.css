@@ -53,6 +53,10 @@
 
   --bg-page: #ebebeb;
   --ink: #1c1c1c;
+  /* Цвета текста: заголовки всегда чёрные, основной текст всегда серый.
+     --muted-ink остаётся для мелких подписей и мета-строк. */
+  --ink-heading: #000;
+  --ink-body: rgb(28 28 28 / 62%);
   --ink-hover-active: rgb(28 28 28 / 70%);
   --hover-on-dark: rgb(255 255 255 / 0%);
   --muted-ink: rgb(28 28 28 / 44%);
@@ -86,23 +90,23 @@
 
   --type-button-size: 14px;
   --type-button-line: 1.1;
-  --type-button-tracking: -0.14px;
+  --type-button-tracking: 0;
 
   --type-h1-size: 23px;
   --type-h1-line: 1.3;
-  --type-h1-tracking: -0.55px;
+  --type-h1-tracking: -0.005em;
 
   --type-body-l-size: 23px;
-  --type-body-l-line: 1.3;
-  --type-body-l-tracking: -0.55px;
+  --type-body-l-line: 1.2;
+  --type-body-l-tracking: 0;
 
   --type-section-title-size: 16px;
-  --type-section-title-line: 1.3;
-  --type-section-title-tracking: -0.4px;
+  --type-section-title-line: 1.2;
+  --type-section-title-tracking: -0.005em;
 
   --type-body-s-size: 14px;
-  --type-body-s-line: 1.3;
-  --type-body-s-tracking: -0.35px;
+  --type-body-s-line: 1.2;
+  --type-body-s-tracking: 0;
 }
 
 * {
@@ -791,7 +795,7 @@ button {
 
 .intro h1 {
   margin-top: -74px;
-  color: #000;
+  color: var(--ink-heading);
 }
 
 .intro p {
@@ -1106,7 +1110,7 @@ button {
 .footer-message h2 {
   width: 100%;
   margin: 0;
-  color: #000;
+  color: var(--ink-heading);
   white-space: nowrap;
 }
 
@@ -1155,7 +1159,7 @@ button {
 }
 
 .work-copy p {
-  color: var(--muted-ink);
+  color: var(--ink-body);
 }
 
 .work-actions {
@@ -1169,7 +1173,7 @@ button {
   align-items: center;
   font-size: 18px;
   line-height: 1.1;
-  letter-spacing: -0.18px;
+  letter-spacing: 0;
 }
 
 .work-actions.has-single-action {
@@ -1284,7 +1288,7 @@ button {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 74px;
   line-height: 1;
-  letter-spacing: -4px;
+  letter-spacing: -0.005em;
 }
 
 .work-screen.is-updating .work-copy,
@@ -1333,7 +1337,7 @@ button {
 .about-section p,
 .about-list,
 .action-list {
-  color: rgb(0 0 0 / 44%);
+  color: var(--ink-body);
 }
 
 .about-list,
@@ -1453,7 +1457,7 @@ button {
 
   .work-card-wordmark {
     font-size: 42px;
-    letter-spacing: -2px;
+    letter-spacing: -0.005em;
   }
 
   .about-dropdown {
@@ -1617,7 +1621,7 @@ html.is-long-page {
 }
 
 .project-card h2 {
-  color: var(--ink);
+  color: var(--ink-heading);
   font-size: calc(var(--type-section-title-size) * var(--display-scale));
   letter-spacing: var(--type-section-title-tracking);
 }
@@ -1670,11 +1674,11 @@ html.is-long-page {
 
 .case-title {
   margin: 0;
-  color: var(--ink);
+  color: var(--ink-heading);
   font-size: calc(64px * var(--display-scale));
   font-weight: var(--font-medium);
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.005em;
 }
 
 .case-subtitle {
@@ -1697,7 +1701,7 @@ html.is-long-page {
 .case-summary p {
   margin: 0;
   max-width: calc(720px * var(--display-scale));
-  color: var(--ink);
+  color: var(--ink-body);
   font-size: calc(var(--type-body-l-size) * var(--display-scale));
 }
 
@@ -1808,7 +1812,7 @@ html.is-long-page {
 .case-credits h2 {
   grid-column: 1 / span 4;
   margin: 0;
-  color: var(--ink);
+  color: var(--ink-heading);
   font-size: calc(var(--type-body-l-size) * var(--display-scale));
 }
 
@@ -1850,11 +1854,11 @@ html.is-long-page {
 }
 
 .case-next-title {
-  color: var(--ink);
+  color: var(--ink-heading);
   font-size: calc(40px * var(--display-scale));
   font-weight: var(--font-medium);
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.005em;
 }
 
 .case-next-subtitle {
@@ -2151,14 +2155,14 @@ html.is-long-page {
   font-size: calc(28px * var(--display-scale));
   font-weight: var(--font-medium);
   line-height: 1.2;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.005em;
 }
 
 .case-article-p,
 .case-article-list {
   font-size: calc(18px * var(--display-scale));
-  line-height: 1.55;
-  letter-spacing: -0.01em;
+  line-height: 1.2;
+  letter-spacing: 0;
 }
 
 .case-article-list {
@@ -2179,8 +2183,8 @@ html.is-long-page {
 .case-article-quote p {
   margin: 0;
   font-size: calc(var(--type-body-l-size) * var(--display-scale));
-  line-height: 1.35;
-  letter-spacing: var(--type-body-l-tracking);
+  line-height: 1.2;
+  letter-spacing: 0;
 }
 
 .case-article-quote cite {
@@ -2363,7 +2367,7 @@ html.is-long-page {
   font-size: calc(10px * var(--display-scale));
   font-weight: var(--font-medium);
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
 }
 
 .project-card-ribbons {
@@ -2383,7 +2387,7 @@ html.is-long-page {
   width: calc(28px * var(--display-scale));
   height: calc(28px * var(--display-scale));
   font-size: calc(11px * var(--display-scale));
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
 }
 
 .case-ribbon-list {
@@ -2588,7 +2592,7 @@ html[lang="ru"] .only-en {
   padding-bottom: calc(120px * var(--display-scale));
   color: var(--ink);
   font-size: calc(var(--type-body-s-size) * var(--display-scale));
-  line-height: 1.45;
+  line-height: 1.2;
 }
 
 .cv-head {
@@ -2608,7 +2612,7 @@ html[lang="ru"] .only-en {
   font-size: calc(64px * var(--display-scale));
   font-weight: var(--font-medium);
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.005em;
 }
 
 .cv-role {
@@ -2709,7 +2713,7 @@ html[lang="ru"] .only-en {
   max-width: 42em;
   margin: 0;
   font-size: calc(var(--type-body-l-size) * var(--display-scale));
-  line-height: 1.35;
+  line-height: 1.2;
 }
 
 .cv-item-head {
@@ -2720,7 +2724,7 @@ html[lang="ru"] .only-en {
 
 .cv-item-title {
   margin: 0;
-  color: var(--ink);
+  color: var(--ink-heading);
 }
 
 p.cv-item-title {
@@ -3540,4 +3544,70 @@ p.cv-item-title {
   .project-stack-layer { transition: none; }
   .project-card-stacked:hover .project-stack-layer,
   .project-card-stacked:focus-visible .project-stack-layer { transform: translate(-50%, -50%) rotate(var(--stack-angle)); }
+}
+
+/* ==========================================================================
+   Цвета текста по ролям — один источник правды.
+
+   Договорённость: заголовки всегда чёрные (--ink-heading), основной текст
+   всегда серый (--ink-body), а мелкие подписи и мета-строки остаются на
+   --muted-ink. Слой идёт последним, чтобы перекрывать цвет в блоках,
+   где он раньше задавался случайно: где-то был чёрный текст, где-то серый.
+
+   Поля поверх тёмных поверхностей (пилюли навигации, слайдер кейса, плеер,
+   лайтбокс, ленты) не затронуты: там цвет задан классами с большей
+   специфичностью.
+   ========================================================================== */
+
+p,
+li,
+.type-body-l,
+.type-body-s,
+.case-summary p,
+.case-article-p,
+.case-article-list,
+.case-article-quote p,
+.about-section p,
+.about-list,
+.projects-lead,
+.intro p,
+.cv-page,
+.cv-list li,
+.cv-muted {
+  color: var(--ink-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+.type-h1,
+.case-title,
+.case-article-h,
+.case-next-title,
+.case-credits h2,
+.project-card h2,
+.footer-message h2,
+.about-section h2,
+.cv-item-title,
+.cv-page h1,
+.cv-page h2,
+.cv-page h3 {
+  color: var(--ink-heading);
+}
+
+/* Заголовки, которые стилизованы «боди»-классами (например «Проекты» или
+   «Команда»): класс задаёт нулевой трекинг и серый цвет, а по роли это
+   заголовок — поднимаем специфичность на ступень. */
+h1.type-body-l,
+h2.type-body-l,
+h3.type-body-l,
+h1.type-body-s,
+h2.type-body-s,
+h1.type-section-title,
+h2.type-section-title,
+h1.cv-label,
+h2.cv-label {
+  color: var(--ink-heading);
+  letter-spacing: -0.005em;
 }
