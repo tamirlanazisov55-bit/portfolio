@@ -4147,3 +4147,63 @@ body[data-case] .meta.meta-inline {
     margin-top: calc(14px * var(--display-scale));
   }
 }
+
+/* ==========================================================================
+   Единый стиль «парящих» кнопок: плеер, лайтбокс, слайдер, плёнка.
+   Тот же рецепт, что у плашек сайта, — тёмная полупрозрачность, blur,
+   внутренняя окантовка и свечение.
+   ========================================================================== */
+
+.film-player-button,
+.case-lightbox-btn,
+.case-slider-controls,
+.case-film-play {
+  background: rgb(13 13 13 / 92%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 6%),
+    inset 0 0 56px 0 rgb(255 255 255 / 15%),
+    var(--pill-shadow);
+  transition:
+    background-color 0.3s cubic-bezier(0.3, 1.2, 0.5, 1),
+    box-shadow 0.3s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.film-player-button:hover,
+.case-lightbox-btn:hover,
+.case-slider-controls:hover {
+  background: rgb(13 13 13 / 97%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 10%),
+    inset 0 0 56px 0 rgb(255 255 255 / 22%),
+    var(--pill-shadow);
+}
+
+.film-player-button {
+  width: calc(44px * var(--display-scale));
+  height: calc(44px * var(--display-scale));
+  padding: calc(12px * var(--display-scale));
+}
+
+.film-player-button svg {
+  width: calc(18px * var(--display-scale));
+  height: calc(18px * var(--display-scale));
+}
+
+.case-lightbox-btn {
+  width: calc(44px * var(--display-scale));
+  height: calc(44px * var(--display-scale));
+  margin-top: calc(-22px * var(--display-scale));
+}
+
+.case-film-play {
+  display: grid;
+  place-items: center;
+  width: calc(56px * var(--display-scale));
+  height: calc(56px * var(--display-scale));
+  font-size: calc(16px * var(--display-scale));
+  text-shadow: none;
+}
