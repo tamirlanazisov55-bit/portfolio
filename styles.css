@@ -4207,3 +4207,43 @@ body[data-case] .meta.meta-inline {
   font-size: calc(16px * var(--display-scale));
   text-shadow: none;
 }
+
+/* ==========================================================================
+   Курсор-плашка на карточках кейсов (по макету в Figma):
+   37px высотой, radius 999, заливка #000 40%, backdrop blur 24px.
+   ========================================================================== */
+
+.case-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  display: inline-flex;
+  align-items: center;
+  height: calc(37px * var(--display-scale));
+  padding: 0 calc(20px * var(--display-scale));
+  border-radius: 999px;
+  background: rgb(0 0 0 / 40%);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  color: #fff;
+  font-size: calc(15px * var(--display-scale));
+  font-weight: var(--font-medium);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.case-cursor.is-visible {
+  opacity: 1;
+}
+
+/* На устройствах с мышью штатный курсор на карточках прячем */
+@media (hover: hover) and (pointer: fine) {
+  .project-card {
+    cursor: none;
+  }
+}

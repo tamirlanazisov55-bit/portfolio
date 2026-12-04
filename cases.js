@@ -354,42 +354,29 @@
   function renderGrid(root) {
     const section = root.dataset.casesGrid || "projects";
     const list = cases.filter((item) => (item.sections || ["projects"]).includes(section));
-    const count = document.querySelector(`[data-cases-count="${section}"]`) || document.querySelector("[data-cases-count]");
-    if (count) count.textContent = String(list.length).padStart(2, "0");
 
     for (const item of list) {
       const card = el("a", "project-card", { href: `./cases/${item.slug}`, "aria-label": item.title });
 
       const media = el("div", "project-card-media");
-      const hasStack = section === "canvas" && Array.isArray(item.previewStack) && item.previewStack.length === 3;
-      if (hasStack) {
-        card.classList.add("project-card-stacked");
-        media.classList.add("project-card-stack");
-        ["left", "center", "right"].forEach((position, index) => {
-          const layer = el("span", `project-stack-layer project-stack-${position}`);
-          layer.append(el("img", "", { src: resolveSrc(item.previewStack[index]), alt: "", width: "480", height: position === "left" ? "480" : "560", loading: "lazy", decoding: "async" }));
-          media.append(layer);
+      media.append(el("img", "project-card-cover", { src: resolveSrc(item.cover), alt: item.title, loading: "lazy", decoding: "async" }));
+      if (item.hover && isVideoFile(item.hover)) {
+        media.classList.add("has-hover");
+        const video = el("video", "project-card-hover", { poster: resolveSrc(item.hoverPoster || posterOf(item.hover)), preload: "none", "aria-hidden": "true" });
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        media.append(video);
+        card.addEventListener("pointerenter", () => {
+          if (!video.src) video.src = resolveSrc(item.hover);
+          video.play().catch(() => {});
         });
-      } else {
-        media.append(el("img", "project-card-cover", { src: resolveSrc(item.cover), alt: item.title, loading: "lazy", decoding: "async" }));
-        if (item.hover && isVideoFile(item.hover)) {
-          media.classList.add("has-hover");
-          const video = el("video", "project-card-hover", { poster: resolveSrc(item.hoverPoster || posterOf(item.hover)), preload: "none", "aria-hidden": "true" });
-          video.muted = true;
-          video.loop = true;
-          video.playsInline = true;
-          media.append(video);
-          card.addEventListener("pointerenter", () => {
-            if (!video.src) video.src = resolveSrc(item.hover);
-            video.play().catch(() => {});
-          });
-          card.addEventListener("pointerleave", () => video.pause());
-        } else if (item.hover) {
-          media.classList.add("has-hover");
-          media.append(el("img", "project-card-hover", { src: resolveSrc(item.hover), alt: "", loading: "lazy", decoding: "async", "aria-hidden": "true" }));
-        }
+        card.addEventListener("pointerleave", () => video.pause());
+      } else if (item.hover) {
+        media.classList.add("has-hover");
+        media.append(el("img", "project-card-hover", { src: resolveSrc(item.hover), alt: "", loading: "lazy", decoding: "async", "aria-hidden": "true" }));
       }
-      if (!hasStack && item.chips && item.chips.ru.length) {
+      if (item.chips && item.chips.ru.length) {
         const tags = el("div", "project-card-tags");
         item.chips.ru.forEach((label, i) => {
           const tag = i18n("span", "project-card-tag type-button", { ru: label, en: item.chips.en[i] || label });

@@ -67,6 +67,91 @@ function preloadFooterArtifacts() {
 preloadFooterArtifacts();
 
 /* --------------------------------------------------------------------------
+   Курсор-плашка на карточках кейсов: вместо стрелки показываем пилюлю
+   «Смотреть кейс» (по макету: 37px высотой, radius 999, чёрный 40%,
+   backdrop blur 24px, белый текст 100%).
+   -------------------------------------------------------------------------- */
+const caseCursor = { element: null, target: null, frame: 0, x: 0, y: 0 };
+
+function ensureCaseCursor() {
+  if (caseCursor.element) return caseCursor.element;
+  const pill = document.createElement("div");
+  pill.className = "case-cursor";
+  pill.setAttribute("aria-hidden", "true");
+  document.body.append(pill);
+  caseCursor.element = pill;
+  return pill;
+}
+
+const caseCursorLabels = { ru: "Смотреть кейс", en: "View case" };
+
+function caseCursorLabel() {
+  return caseCursorLabels[document.documentElement.lang === "en" ? "en" : "ru"];
+}
+
+function moveCaseCursor() {
+  caseCursor.frame = 0;
+  const pill = caseCursor.element;
+  if (!pill) return;
+  pill.style.transform = `translate3d(${caseCursor.x}px, ${caseCursor.y}px, 0) translate(-50%, -50%)`;
+}
+
+function showCaseCursor(event) {
+  const pill = ensureCaseCursor();
+  pill.textContent = caseCursorLabel();
+  caseCursor.x = event.clientX;
+  caseCursor.y = event.clientY;
+  if (!caseCursor.frame) caseCursor.frame = requestAnimationFrame(moveCaseCursor);
+  pill.classList.add("is-visible");
+}
+
+function hideCaseCursor() {
+  caseCursor.target = null;
+  if (caseCursor.element) caseCursor.element.classList.remove("is-visible");
+}
+
+function initCaseCursor() {
+  if (window.matchMedia("(hover: none)").matches) return;
+
+  document.addEventListener(
+    "pointerover",
+    (event) => {
+      const card = event.target.closest(".project-card");
+      if (!card || card === caseCursor.target) return;
+      caseCursor.target = card;
+      showCaseCursor(event);
+    },
+    { passive: true },
+  );
+
+  document.addEventListener(
+    "pointerout",
+    (event) => {
+      const card = event.target.closest(".project-card");
+      if (!card || !caseCursor.target) return;
+      if (event.relatedTarget && card.contains(event.relatedTarget)) return;
+      hideCaseCursor();
+    },
+    { passive: true },
+  );
+
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      if (!caseCursor.target) return;
+      caseCursor.x = event.clientX;
+      caseCursor.y = event.clientY;
+      if (!caseCursor.frame) caseCursor.frame = requestAnimationFrame(moveCaseCursor);
+    },
+    { passive: true },
+  );
+
+  document.addEventListener("scroll", hideCaseCursor, { passive: true });
+}
+
+initCaseCursor();
+
+/* --------------------------------------------------------------------------
    Звук интерфейса: короткий глухой «поп» на нажатия.
    Файл 10 КБ, играем только по прямому действию пользователя (клик),
    поэтому автоплей-политика браузеров не мешает. Выключатель — в навигации,
