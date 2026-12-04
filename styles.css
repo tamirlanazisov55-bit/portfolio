@@ -51,7 +51,7 @@
   --spacing-padding-sm: var(--space-150);
   --spacing-padding-lg: var(--space-250);
 
-  --bg-page: #ebebeb;
+  --bg-page: #ffffff;
   --ink: #1c1c1c;
   /* Цвета текста: заголовки всегда чёрные, основной текст всегда серый.
      --muted-ink остаётся для мелких подписей и мета-строк. */
@@ -266,8 +266,27 @@ button {
   align-items: center;
   width: max-content;
   border-radius: 999px;
-  background: var(--ink);
-  box-shadow: var(--pill-shadow);
+  /* Плашка как раскрытая панель у Креминского: тёмная полупрозрачность,
+     размытие фона под ней и внутренняя световая окантовка. */
+  background: rgb(13 13 13 / 80%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 6%),
+    inset 0 0 56px 0 rgb(255 255 255 / 15%),
+    var(--pill-shadow);
+  transition:
+    background-color 0.3s cubic-bezier(0.3, 1.2, 0.5, 1),
+    box-shadow 0.3s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.pill:hover,
+.pill:focus-within {
+  background: rgb(13 13 13 / 90%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 10%),
+    inset 0 0 56px 0 rgb(255 255 255 / 22%),
+    var(--pill-shadow);
 }
 
 .logo-pill {
@@ -1560,7 +1579,7 @@ html.is-long-page {
   margin-bottom: calc(10px * var(--display-scale));
   overflow: hidden;
   border-radius: var(--card-radius);
-  background: #dcdcdc;
+  background: #f1f1f1;
   isolation: isolate;
 }
 
@@ -1769,7 +1788,7 @@ html.is-long-page {
   flex-direction: column;
   overflow: hidden;
   border-radius: var(--card-radius);
-  background: #dcdcdc;
+  background: #f1f1f1;
 }
 
 .case-media-img {
@@ -3473,7 +3492,7 @@ p.cv-item-title {
 .film-player-toggle span { transition: opacity 160ms ease; }
 .film-player-media.is-playing .film-player-toggle span { opacity: 0; }
 .film-player-toggle:focus-visible { outline: 2px solid #fff; outline-offset: -6px; }
-.film-player-error { position: absolute; bottom: 12px; left: 12px; right: 12px; margin: 0; padding: 12px; border-radius: 8px; background: #ebebeb; font-size: 16px; }
+.film-player-error { position: absolute; bottom: 12px; left: 12px; right: 12px; margin: 0; padding: 12px; border-radius: 8px; background: #ffffff; font-size: 16px; }
 .film-player-error a { color: inherit; text-decoration: underline; }
 @media (max-width: 1000px) {
   .case-film-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -3610,4 +3629,42 @@ h1.cv-label,
 h2.cv-label {
   color: var(--ink-heading);
   letter-spacing: -0.005em;
+}
+
+
+/* Кнопка звука: живёт последним элементом в навигационной плашке,
+   чтобы не менять сетку топбара. */
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity var(--motion-fast) var(--ease-in-out-quart);
+}
+
+.sound-toggle:hover,
+.sound-toggle:focus-visible {
+  opacity: 1;
+}
+
+.sound-toggle .sound-slash {
+  display: none;
+}
+
+.sound-toggle[aria-pressed="false"] .sound-wave {
+  display: none;
+}
+
+.sound-toggle[aria-pressed="false"] .sound-slash {
+  display: block;
+}
+
+.sound-toggle[aria-pressed="false"] {
+  opacity: 0.45;
 }

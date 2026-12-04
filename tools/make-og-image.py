@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 W, H = 1200, 630
-BG = (235, 235, 235)
+BG = (255, 255, 255)
 INK = (17, 17, 17)
 MUTED = (110, 110, 110)
 FAINT = (150, 150, 150)

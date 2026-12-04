@@ -66,6 +66,85 @@ function preloadFooterArtifacts() {
 
 preloadFooterArtifacts();
 
+/* --------------------------------------------------------------------------
+   Звук интерфейса: короткий глухой «поп» на нажатия.
+   Файл 10 КБ, играем только по прямому действию пользователя (клик),
+   поэтому автоплей-политика браузеров не мешает. Выключатель — в навигации,
+   состояние запоминаем в localStorage.
+   -------------------------------------------------------------------------- */
+const SOUND_KEY = "portfolio-sound";
+const SOUND_MIN_GAP = 90;
+const soundState = {
+  enabled: window.localStorage.getItem(SOUND_KEY) !== "off",
+  last: 0,
+  element: null,
+};
+
+function getSoundElement() {
+  if (!soundState.element) {
+    const audio = new Audio("./assets/sounds/click.wav");
+    audio.preload = "auto";
+    audio.volume = 0.32;
+    soundState.element = audio;
+  }
+  return soundState.element;
+}
+
+function playClickSound() {
+  if (!soundState.enabled) return;
+
+  const now = performance.now();
+  if (now - soundState.last < SOUND_MIN_GAP) return;
+  soundState.last = now;
+
+  const audio = getSoundElement();
+  try {
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+  } catch {
+    /* звук не критичен — молча продолжаем */
+  }
+}
+
+function syncSoundToggles() {
+  for (const button of document.querySelectorAll(".sound-toggle")) {
+    button.setAttribute("aria-pressed", String(soundState.enabled));
+    button.setAttribute(
+      "aria-label",
+      soundState.enabled ? "Выключить звук интерфейса" : "Включить звук интерфейса",
+    );
+    button.title = soundState.enabled ? "Выключить звук" : "Включить звук";
+  }
+}
+
+function initSound() {
+  syncSoundToggles();
+
+  for (const button of document.querySelectorAll(".sound-toggle")) {
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      soundState.enabled = !soundState.enabled;
+      window.localStorage.setItem(SOUND_KEY, soundState.enabled ? "on" : "off");
+      syncSoundToggles();
+      if (soundState.enabled) playClickSound();
+    });
+  }
+
+  // Клик по ссылкам, кнопкам и карточкам — один звук на действие
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (event.button !== 0) return;
+      if (event.target.closest(".sound-toggle")) return;
+      if (!event.target.closest("a, button, .project-card, .work-card, .footer-artifact, .case-film-tile")) return;
+      playClickSound();
+    },
+    { passive: true },
+  );
+}
+
+initSound();
+
 // Масштаб интерфейса считается в scale.js (грузится первым, до стилей):
 // там же мягкая кривая роста и параметр ?scale= для проверки на конкретном мониторе.
 function getDisplayScale() {
