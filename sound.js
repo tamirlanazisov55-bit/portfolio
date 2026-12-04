@@ -33,6 +33,14 @@
     } catch { /* Leave the visual interface usable without an audio device. */ }
   }
 
+  function bufferFor(name) {
+    if (!context) return null;
+    if (!buffers.has(name)) {
+      buffers.set(name, request(name).then(data => data ? context.decodeAudioData(data.slice(0)) : null).catch(() => null));
+    }
+    return buffers.get(name);
+  }
+
   async function play(name, volume = 0.22, activation = false, stillRelevant = () => true) {
     if (!enabled || !stillRelevant()) return;
     unlock();
@@ -44,10 +52,7 @@
         await Promise.race([context.resume(), new Promise(resolve => setTimeout(resolve, 500))]);
       }
       if (!enabled || context.state !== 'running' || !stillRelevant()) return;
-      if (!buffers.has(name)) {
-        buffers.set(name, request(name).then(data => data ? context.decodeAudioData(data.slice(0)) : null).catch(() => null));
-      }
-      const buffer = await buffers.get(name);
+      const buffer = await bufferFor(name);
       if (!buffer || !enabled || context.state !== 'running' || !stillRelevant()) return;
       const voice = context.createBufferSource();
       const gain = context.createGain();
@@ -112,7 +117,7 @@
   function interactionSound(button, afterAction = false) {
     if (button.matches('.language-option')) return 'select';
     if (button.matches('.case-control, .case-slider-btn, .case-lightbox-btn, .film-player-prev, .film-player-next')) return 'swipe';
-    if (button.matches('.case-close, .film-player-close')) return 'transition_down';
+    if (button.matches('.case-close')) return 'transition_down';
     if (button.matches('.case-grid-item, .case-film-tile')) return 'transition_up';
     if (button.matches('.menu-toggle')) {
       const open = button.getAttribute('aria-expanded') === 'true';
@@ -148,30 +153,31 @@
     play('tap_01', 0.09, false, () => button.matches(':hover, :focus-visible'));
   });
   const portrait = document.querySelector('.portrait-stage');
-  const portraitTimers = new Set();
   let portraitGeneration = 0;
   function cancelPortraitSounds() {
     portraitGeneration += 1;
-    for (const timer of portraitTimers) clearTimeout(timer);
-    portraitTimers.clear();
   }
   if (portrait) {
+    const sounds = ['tap_01', 'tap_02', 'tap_03', 'tap_04', 'tap_05', 'type_01'];
+    const items = [...portrait.querySelectorAll('.orbit-item')].sort((a, b) =>
+      Number(getComputedStyle(a).getPropertyValue('--orbit-index')) - Number(getComputedStyle(b).getPropertyValue('--orbit-index')));
+    const soundForItem = new Map(items.map((item, index) => [item, sounds[index]]));
+    let playedItems = new Set();
     portrait.addEventListener('pointerenter', event => {
       if (event.pointerType === 'touch') return;
       cancelPortraitSounds();
-      const generation = portraitGeneration;
-      const relevant = () => generation === portraitGeneration && portrait.matches(':hover');
+      playedItems = new Set();
+      // Decode before the first rendered transition frame to avoid initial audio lag.
+      if (enabled) sounds.forEach(bufferFor);
+    });
+    portrait.addEventListener('transitionstart', event => {
+      if (event.propertyName !== 'transform' || !soundForItem.has(event.target)) return;
+      if (!portrait.matches(':hover') || playedItems.has(event.target)) return;
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const stagger = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-avatar-stagger')) || 70;
-      const sounds = ['tap_01', 'tap_02', 'tap_03', 'tap_04', 'tap_05', 'type_01'];
-      for (const item of portrait.querySelectorAll('.orbit-item')) {
-        const index = Number(getComputedStyle(item).getPropertyValue('--orbit-index')) || 0;
-        const timer = setTimeout(() => {
-          portraitTimers.delete(timer);
-          play(sounds[index], 0.055, false, relevant);
-        }, index * stagger + 40);
-        portraitTimers.add(timer);
-      }
+      playedItems.add(event.target);
+      const generation = portraitGeneration;
+      play(soundForItem.get(event.target), 0.055, false,
+        () => generation === portraitGeneration && portrait.matches(':hover'));
     });
     portrait.addEventListener('pointerleave', cancelPortraitSounds);
   }

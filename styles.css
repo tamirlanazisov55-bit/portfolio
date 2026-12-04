@@ -706,7 +706,7 @@ button {
 }
 
 .orbit-item-3 {
-  --orbit-index: 3;
+  --orbit-index: 2;
   --orbit-from-x: -16px;
   --orbit-from-y: 125px;
   top: -18px;
@@ -729,7 +729,7 @@ button {
 }
 
 .orbit-item-4 {
-  --orbit-index: 4;
+  --orbit-index: 3;
   --orbit-from-x: -107px;
   --orbit-from-y: 85px;
   top: 21.94px;
@@ -749,7 +749,7 @@ button {
 }
 
 .orbit-item-5 {
-  --orbit-index: 5;
+  --orbit-index: 4;
   --orbit-from-x: -143px;
   --orbit-from-y: -2px;
   top: 109px;
@@ -3425,7 +3425,6 @@ p.cv-item-title {
 .film-player-button svg { display: block; width: 18px; height: 18px;  }
 
 .film-player-button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-.film-player-close { top: -64px; right: 0; }
 .film-player-prev { top: 50%; left: -68px; transform: translateY(-50%); }
 .film-player-next { top: 50%; right: -68px; transform: translateY(-50%); }
 .film-player-toggle { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: #fff; cursor: pointer; font-size: 22px; text-shadow: 0 2px 12px rgb(0 0 0 / 45%); }
@@ -3444,7 +3443,6 @@ p.cv-item-title {
   .film-player-button { width: 30px; height: 30px; padding: 6px; }
   .film-player-prev { left: -34px; }
   .film-player-next { right: -34px; }
-  .film-player-close { top: -40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .case-film-tile .case-media-img { transition: none; }
@@ -4227,7 +4225,8 @@ h2.cv-label,
   color: #fff;
   background: #1c1c1c;
 }
-.cv-button::before {
+.cv-button::before,
+.pill-hover-surface::before {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -4242,7 +4241,8 @@ h2.cv-label,
   mask-composite: exclude;
   transition: opacity var(--motion-soft-blur) var(--ease-soft-blur-in);
 }
-.cv-button::after {
+.cv-button::after,
+.pill-hover-surface::after {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -4296,3 +4296,37 @@ h2.cv-label,
 @media (prefers-reduced-motion: reduce) {
   .menu-toggle, .case-film-play, .film-player-toggle span { transition: none; }
 }
+
+/* Shared CTA hover surface; independent of the pills' active-selection layers. */
+.case-control { position: relative; }
+.pill-hover-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  isolation: isolate;
+}
+.pill:is(:hover, :focus-within) > .pill-hover-surface::before { opacity: 0.5; }
+.pill:is(:hover, :focus-within) > .pill-hover-surface::after { opacity: 1; }
+.pill:is(:hover, :focus-within) { box-shadow: var(--pill-shadow); }
+@media (prefers-reduced-motion: reduce) {
+  .pill-hover-surface::before, .pill-hover-surface::after { transition: none; }
+}
+
+/* Image and video popups share viewport-anchored navigation. */
+.case-lightbox-btn,
+.film-player-prev,
+.film-player-next {
+  position: fixed;
+  top: 50%;
+  width: calc(44px * var(--display-scale));
+  height: calc(44px * var(--display-scale));
+  margin: 0;
+  padding: 0;
+  transform: translateY(-50%);
+  --icon-size: calc(20px * var(--display-scale));
+}
+.case-lightbox-prev, .film-player-prev { left: max(16px, 3vmin); right: auto; }
+.case-lightbox-next, .film-player-next { right: max(16px, 3vmin); left: auto; }
+.film-player-button .ui-icon { width: var(--icon-size); height: var(--icon-size); }

@@ -195,8 +195,6 @@
     const copy = (ru, en) => lang === "en" ? en : ru;
     const dialog = el("dialog", "film-player", { "aria-labelledby": "film-player-title" });
     const title = el("h2", "film-player-title film-visually-hidden", { id: "film-player-title" });
-    const close = el("button", "film-player-button film-player-close", { type: "button", autofocus: "autofocus", "aria-label": copy("Закрыть", "Close") });
-    close.innerHTML = window.portfolioIcon("x");
     const stage = el("div", "film-player-media");
     const video = el("video", "film-player-video", { playsinline: "playsinline", preload: "none" });
     const toggle = el("button", "film-player-toggle", { type: "button", "aria-label": copy("Пауза", "Pause") });
@@ -212,7 +210,7 @@
     prev.innerHTML = window.portfolioIcon("chevron-left");
     const next = el("button", "film-player-button film-player-next", { type: "button", "aria-label": copy("Следующее", "Next") });
     next.innerHTML = window.portfolioIcon("chevron-right");
-    dialog.append(title, stage, close, prev, next, error);
+    dialog.append(title, stage, prev, next, error);
     const syncPlayback = () => {
       stage.classList.toggle("is-playing", !video.paused && !video.ended);
       toggle.setAttribute("aria-label", video.paused || video.ended ? copy("Воспроизвести", "Play") : copy("Пауза", "Pause"));
@@ -237,7 +235,6 @@
       direct.href = video.src;
       video.play().catch(syncPlayback);
     };
-    close.addEventListener("click", () => dialog.close());
     prev.addEventListener("click", () => show(current - 1));
     next.addEventListener("click", () => show(current + 1));
     video.addEventListener("error", () => { error.hidden = false; });

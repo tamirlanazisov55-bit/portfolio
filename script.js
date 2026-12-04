@@ -1,3 +1,11 @@
+// Keep hover decoration separate from navigation/language active indicators.
+for (const pill of document.querySelectorAll(".pill")) {
+  const surface = document.createElement("span");
+  surface.className = "pill-hover-surface";
+  surface.setAttribute("aria-hidden", "true");
+  pill.append(surface);
+}
+
 const clocks = document.querySelectorAll(".clock");
 const languageOptions = document.querySelectorAll(".language-option");
 const languageSwitch = document.querySelector(".language-switch");
