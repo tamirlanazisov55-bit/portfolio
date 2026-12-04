@@ -29,7 +29,6 @@ const footerArtifactCount = 34;
 const footerArtifactMaxActive = 7;
 const footerArtifactIntervalMs = 180;
 const footerArtifactRepeatGap = 7;
-const footerArtifactSizeMultiplier = 1.05;
 const footerArtifactPopScale = 1.2;
 let aboutCloseTimer;
 let aboutHoverCloseTimer;
@@ -41,7 +40,8 @@ let workScrollFrame;
 const recentFooterArtifacts = [];
 const workCarouselState = new WeakMap();
 const footerArtifactImages = new Map();
-const isHomePage = location.pathname.endsWith("/") || location.pathname.endsWith("/index.html");
+const footerArtifactCoverage = new Map();
+const isHomePage = Boolean(document.querySelector(".hero"));
 const languageStorageKey = "portfolio-language";
 
 function getFooterArtifactSrc(artifactNumber, extension = "webp") {
@@ -59,6 +59,28 @@ function preloadFooterArtifacts() {
       image.dataset.fallbackApplied = "1";
       image.src = getFooterArtifactSrc(index, "png");
     });
+    image.addEventListener("load", () => {
+      // Measure visible pixels once: several source files contain large transparent margins.
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 100;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        const fit = 100 / Math.max(image.naturalWidth, image.naturalHeight);
+        const width = image.naturalWidth * fit;
+        const height = image.naturalHeight * fit;
+        context.drawImage(image, (100 - width) / 2, (100 - height) / 2, width, height);
+        const pixels = context.getImageData(0, 0, 100, 100).data;
+        let left = 100, top = 100, right = 0, bottom = 0;
+        for (let y = 0; y < 100; y += 1) {
+          for (let x = 0; x < 100; x += 1) {
+            if (pixels[(y * 100 + x) * 4 + 3] <= 16) continue;
+            left = Math.min(left, x); top = Math.min(top, y);
+            right = Math.max(right, x); bottom = Math.max(bottom, y);
+          }
+        }
+        footerArtifactCoverage.set(index, Math.max(0.1, (Math.max(right - left, bottom - top) + 1) / 100));
+      } catch { footerArtifactCoverage.set(index, 1); }
+    }, { once: true });
     image.src = getFooterArtifactSrc(index);
     footerArtifactImages.set(index, image);
   }
@@ -158,55 +180,7 @@ function initCaseCursor() {
 
 initCaseCursor();
 
-/* --------------------------------------------------------------------------
-   Звук интерфейса: короткий глухой «поп» на нажатия.
-   Файл 10 КБ, играем только по прямому действию пользователя (клик),
-   поэтому автоплей-политика браузеров не мешает. Выключатель — в навигации,
-   состояние запоминаем в localStorage.
-   -------------------------------------------------------------------------- */
-const SOUND_MIN_GAP = 35;
-const SOUND_POOL_SIZE = 4;
-const SOUND_VOLUME = 0.56;
-const soundState = { last: 0, pool: [], index: 0 };
-
-// Небольшой пул плееров: если кликать часто, звук не «залипает» и не глохнет
-function ensureSoundPool() {
-  if (soundState.pool.length) return;
-  for (let i = 0; i < SOUND_POOL_SIZE; i += 1) {
-    const audio = new Audio("./assets/sounds/click.wav");
-    audio.preload = "auto";
-    audio.volume = SOUND_VOLUME;
-    audio.load();
-    soundState.pool.push(audio);
-  }
-}
-
-function playClickSound() {
-  const now = performance.now();
-  if (now - soundState.last < SOUND_MIN_GAP) return;
-  soundState.last = now;
-
-  ensureSoundPool();
-  const audio = soundState.pool[soundState.index % SOUND_POOL_SIZE];
-  soundState.index += 1;
-  try {
-    audio.currentTime = 0;
-    audio.play().catch(() => {});
-  } catch {
-    /* звук не критичен — молча продолжаем */
-  }
-}
-
-// Клик по ссылкам, кнопкам и карточкам — один звук на действие
-document.addEventListener(
-  "pointerdown",
-  (event) => {
-    if (event.button !== 0) return;
-    if (!event.target.closest("a, button, .project-card, .work-card, .footer-artifact, .case-film-tile")) return;
-    playClickSound();
-  },
-  { passive: true },
-);
+// Interaction audio and the persistent mute control live in sound.js.
 
 // Масштаб интерфейса считается в scale.js (грузится первым, до стилей):
 // там же мягкая кривая роста и параметр ?scale= для проверки на конкретном мониторе.
@@ -335,8 +309,31 @@ function setLanguageControls(language) {
   }
 }
 
+let clockAnchor = null;
+let clockSyncPending = false;
+
+async function syncClock() {
+  if (clockSyncPending || location.protocol === "file:") return;
+  clockSyncPending = true;
+  const started = performance.now();
+  try {
+    const response = await fetch(new URL("./", document.baseURI), {
+      method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(5000),
+    });
+    const serverTime = Date.parse(response.headers.get("Date"));
+    const age = Math.max(0, Number(response.headers.get("Age")) || 0);
+    if (response.ok && Number.isFinite(serverTime)) {
+      const received = performance.now();
+      clockAnchor = { time: serverTime + age * 1000 + (received - started) / 2, at: received };
+      updateClock();
+    }
+  } catch { /* Keep the Moscow clock usable offline. */ }
+  finally { clockSyncPending = false; }
+}
+
 function updateClock() {
-  const parts = formatter.formatToParts(new Date());
+  const instant = clockAnchor ? new Date(clockAnchor.time + performance.now() - clockAnchor.at) : new Date();
+  const parts = formatter.formatToParts(instant);
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
 
   for (const clock of clocks) {
@@ -350,6 +347,9 @@ function updateClock() {
 
 updateClock();
 setInterval(updateClock, 1000);
+syncClock();
+setInterval(syncClock, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) syncClock(); });
 
 function renderSoftBlurText(element, value = element.textContent) {
   const text = value.replace(/\s+/g, " ").trim();
@@ -587,15 +587,19 @@ function resetHomeState() {
   }
   updateNavIndicator();
 
-  history.replaceState(null, "", location.pathname);
+  history.replaceState(null, "", location.pathname + location.search);
   window.scrollTo(0, 0);
 }
 
 window.addEventListener("pageshow", () => {
-  if (isHomePage && location.hash) {
+  if (isHomePage && ["#projects", "#canvas"].includes(location.hash)) {
+    location.replace(`./projects${location.search}${location.hash === "#canvas" ? "#canvas" : ""}`);
+    return;
+  }
+  if (isHomePage && location.hash === "#contact") {
+    history.replaceState(null, "", location.pathname + location.search);
     updateDisplayScale();
-    const target = document.querySelector(location.hash);
-    if (target) requestAnimationFrame(() => target.scrollIntoView());
+    document.getElementById("contact")?.scrollIntoView({ behavior: "instant" });
     return;
   }
 
@@ -706,13 +710,13 @@ function updateNavIndicator() {
   }
 }
 
-const homeSections = isHomePage ? [...document.querySelectorAll(".home-projects[id], .footer-screen[id]")] : [];
+const homeSections = [...document.querySelectorAll(".home-projects[id], .footer-screen[id]")];
 
 for (const link of navLinks) {
   if (!link.getAttribute("href").endsWith("#contact")) continue;
   link.addEventListener("click", (event) => {
     const target = document.getElementById("contact");
-    if (!target || isHomePage) return;
+    if (!target || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     target.scrollIntoView({ behavior: "smooth" });
   });
@@ -724,13 +728,14 @@ function getHomeSectionHref() {
     const rect = section.getBoundingClientRect();
     return rect.top <= line && rect.bottom > line;
   });
-  return current ? `./#${current.id}` : "";
+  return current ? (current.id === "contact" ? "./#contact" : "./projects") : "";
 }
 
 function getRouteActiveHref() {
-  if (isHomePage) return getHomeSectionHref();
+  const sectionHref = getHomeSectionHref();
+  if (isHomePage || sectionHref === "./#contact") return sectionHref;
   const route = document.body.dataset.route;
-  if (route === "projects" || route === "canvas") return `./#${route}`;
+  if (route === "projects" || route === "canvas") return "./projects";
   if (route === "about" || route === "cv") return "./about";
   return "";
 }
@@ -749,7 +754,10 @@ function setRouteNavActive() {
   const routeHref = getRouteActiveHref();
 
   for (const item of navLinks) {
-    item.classList.toggle("is-active", Boolean(routeHref) && item.getAttribute("href") === routeHref);
+    const active = Boolean(routeHref) && item.getAttribute("href") === routeHref;
+    item.classList.toggle("is-active", active);
+    if (active) item.setAttribute("aria-current", routeHref.endsWith("#contact") ? "location" : "page");
+    else item.removeAttribute("aria-current");
   }
 
   updateNavIndicator();
@@ -1207,10 +1215,14 @@ function randomBetween(min, max) {
   return min + Math.random() * (max - min);
 }
 
-function pickFooterArtifactSize() {
-  const viewportScale = Math.min(2, Math.max(0.72, getDisplayScale()));
-  const sizes = [66, 78, 92, 108, 126, 146, 164];
-  return sizes[Math.floor(Math.random() * sizes.length)] * viewportScale * footerArtifactSizeMultiplier;
+function pickFooterArtifactSize(artifactNumber) {
+  const scale = Math.min(2, Math.max(0.72, getDisplayScale()));
+  const minimum = (window.innerWidth <= 760 ? 112 : 160) * scale;
+  const maximum = Math.max(minimum, 224 * scale);
+  const viewportLimit = Math.min(footerScreen.clientWidth, footerScreen.clientHeight) * 0.55;
+  const coverage = footerArtifactCoverage.get(artifactNumber) || 1;
+  const visibleMinimum = (window.innerWidth <= 760 ? 112 : 128) * scale;
+  return Math.min(Math.max(randomBetween(minimum, maximum), visibleMinimum / coverage), viewportLimit);
 }
 
 function pickFooterArtifactNumber() {
@@ -1340,14 +1352,14 @@ function createFooterArtifact(event) {
   if (now - lastFooterArtifactAt < footerArtifactIntervalMs) return;
   lastFooterArtifactAt = now;
 
+  const artifactNumber = pickFooterArtifactNumber();
+  if (!artifactNumber) return;
   const rect = footerScreen.getBoundingClientRect();
-  const size = pickFooterArtifactSize();
+  const size = pickFooterArtifactSize(artifactNumber);
   const position = pickFooterArtifactPosition(event, rect, size);
   if (!position) return;
 
   const { x, y, driftX, driftY } = position;
-  const artifactNumber = pickFooterArtifactNumber();
-  if (!artifactNumber) return;
 
   const duration = Math.round(randomBetween(1450, 2300));
   const rotation = randomBetween(-13, 13);

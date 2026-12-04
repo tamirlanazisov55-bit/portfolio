@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 const steps = [
+  ["SVG-иконки", ["tools/icons.mjs"]],
   ["SEO и sitemap", ["tools/seo.mjs"]],
   ["Версии кэша", ["tools/version-assets.mjs"]],
 ];

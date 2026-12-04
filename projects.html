@@ -1,30 +1,77 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="is-long-page">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="refresh" content="0; url=./#projects" />
-    <link rel="canonical" href="./#projects" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Проекты — Азисов Тамирлан</title>
     <!-- seo:start — генерируется `node tools/seo.mjs`, руками не правим -->
-    <meta name="description" content="Раздел портфолио." />
-    <meta name="robots" content="noindex, follow" />
+    <meta name="description" content="Проекты и холст Тамирлана Азисова: айдентика, сайты, интерфейсы и личные работы." />
+    <link rel="canonical" href="https://tamirlan.space/projects" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Азисов Тамирлан" />
-    <meta property="og:title" content="Азисов Тамирлан" />
-    <meta property="og:description" content="Раздел портфолио." />
+    <meta property="og:title" content="Проекты — Азисов Тамирлан" />
+    <meta property="og:description" content="Проекты и холст Тамирлана Азисова: айдентика, сайты, интерфейсы и личные работы." />
     <meta property="og:url" content="https://tamirlan.space/projects" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:image" content="https://tamirlan.space/assets/og/og-default.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Азисов Тамирлан" />
-    <meta name="twitter:description" content="Раздел портфолио." />
+    <meta name="twitter:title" content="Проекты — Азисов Тамирлан" />
+    <meta name="twitter:description" content="Проекты и холст Тамирлана Азисова: айдентика, сайты, интерфейсы и личные работы." />
     <meta name="twitter:image" content="https://tamirlan.space/assets/og/og-default.jpg" />
     <meta name="theme-color" content="#ebebeb" />
     <!-- seo:end -->
-    <script>location.replace("./#projects");</script>
+    <script src="./scale.js"></script>
+    <link rel="preload" href="./assets/fonts/allo-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./styles.css?v=8623a11f" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   </head>
-  <body>
-    <a href="./#projects">Проекты</a>
+  <body data-route="projects">
+    <div class="page-fade" aria-hidden="true"></div>
+    <main class="projects-page projects-listing">
+      <header class="topbar" aria-label="Навигация">
+        <a class="pill logo-pill" href="/" aria-label="Азисов Тамирлан">
+          <img src="./assets/logotype-hover-bg.png" alt="" class="logo-hover-bg" aria-hidden="true" />
+          <img src="./assets/logotype.svg" alt="" class="logo-mark logo-mark-default" />
+        </a>
+
+        <nav class="pill nav-pill" id="site-nav" aria-label="Основные разделы">
+          <a class="type-button" href="./projects" data-i18n="nav.projects">Проекты</a>
+          <a class="type-button" href="./about" data-i18n="nav.about">Обо мне</a>
+          <a class="type-button" href="./#contact" data-i18n="nav.contact">Связь со мной</a>
+        </nav>
+
+        <div class="pill language-switch" aria-label="Выбор языка" data-active="ru">
+          <button class="language-option type-button is-active" type="button" aria-pressed="true">Ru</button>
+          <button class="language-option type-button" type="button" aria-pressed="false">En</button>
+        </div>
+        <button class="pill menu-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="site-nav"><span class="menu-icon" data-icon="menu"></span><span class="menu-close-icon" data-icon="x"></span></button>
+      </header>
+      <section id="projects" aria-labelledby="projects-title">
+        <div class="projects-head"><h1 class="type-body-l" id="projects-title" data-i18n="nav.projects">Проекты</h1></div>
+        <div class="projects-grid" data-cases-grid="projects"></div>
+      </section>
+      <section class="projects-canvas" id="canvas" aria-labelledby="canvas-title">
+        <div class="projects-head"><h2 class="type-body-l" id="canvas-title" data-i18n="nav.malbert">Холст</h2></div>
+        <div class="projects-grid" data-cases-grid="canvas"></div>
+      </section>
+      <footer class="meta meta-inline type-button" aria-label="Локация и локальное время">
+        <span>Saransk, Russia</span><span class="time"><span class="clock">--:--:--</span><span class="period">--</span></span>
+      </footer>
+    </main>
+    <section class="footer-screen screen" id="contact" aria-labelledby="footer-title">
+      <div class="footer-artifacts" aria-hidden="true"></div>
+      <div class="footer-message">
+        <h2 class="type-body-l soft-blur-text" id="footer-title" data-soft-blur data-i18n="footer.title">Есть проект или вопрос?</h2>
+        <a class="cv-button footer-cta" href="https://t.me/p1ca_at" target="_blank" rel="noopener" data-i18n="footer.telegram" aria-label="Написать в Telegram">Написать в Telegram</a>
+      </div>
+    </section>
+    <script src="./icons.js?v=cd973696"></script>
+    <script src="./sound.js?v=5c5751d6"></script>
+    <script src="./cases-data.js?v=d6bfee70"></script>
+    <script src="./cases.js?v=358c6e52"></script>
+    <script src="./script.js?v=ad5300d7"></script>
   </body>
 </html>

@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 // Что версионируем: файл -> расширение, в котором он подключается
-const ASSETS = ["styles.css", "cases.js", "cases-data.js", "script.js"];
+const ASSETS = ["styles.css", "icons.js", "sound.js", "cases.js", "cases-data.js", "script.js"];
 
 function hashOf(file) {
   const buf = fs.readFileSync(path.join(ROOT, file));

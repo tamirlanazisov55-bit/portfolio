@@ -76,6 +76,15 @@
   --motion-avatar-stagger: 70ms;
   --motion-soft-blur-stagger: 15ms;
   --display-scale: 1;
+  --page-pad: calc(50px * var(--display-scale));
+  --page-top: calc(160px * var(--display-scale));
+  --chrome-top: calc(24px * var(--display-scale));
+  --case-aside-w: calc(368px * var(--display-scale));
+  --case-gap: calc(40px * var(--display-scale));
+  --card-caption-height: calc(18px * var(--display-scale));
+  --card-caption-gap: calc(8px * var(--display-scale));
+  --card-crop: calc(var(--card-caption-height) + var(--card-caption-gap));
+  --card-row-gap: calc(20px * var(--display-scale));
   --hero-top: 181px;
   --hero-translate-y: 0px;
   --hero-transform-origin: top center;
@@ -255,7 +264,7 @@ button {
 
 .topbar {
   position: fixed;
-  inset: calc(var(--space-300) * var(--display-scale)) calc(50px * var(--display-scale)) auto;
+  inset: var(--chrome-top) var(--page-pad) auto;
   z-index: 2;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -1383,8 +1392,14 @@ button {
 }
 
 @media (max-width: 760px) {
+  :root {
+    --page-pad: 16px;
+    --page-top: 104px;
+    --chrome-top: 16px;
+  }
+
   .topbar {
-    inset: var(--space-200) var(--space-200) auto;
+    inset: var(--chrome-top) var(--page-pad) auto;
     grid-template-columns: auto auto;
     gap: var(--spacing-gap-sm);
   }
@@ -1511,12 +1526,11 @@ html.is-long-page {
 
 .projects-page,
 .case-main {
-  --page-pad: calc(50px * var(--display-scale));
   --grid-gap: calc(8px * var(--display-scale));
   --card-radius: calc(4px * var(--display-scale));
   position: relative;
   min-height: 100svh;
-  padding: calc(160px * var(--display-scale)) var(--page-pad) 0;
+  padding: var(--page-top) var(--page-pad) 0;
 }
 
 .muted,
@@ -1536,7 +1550,7 @@ html.is-long-page {
   font-size: calc(1px * var(--display-scale));
 }
 
-.projects-head h1 {
+.projects-head :is(h1, h2) {
   margin: 0;
   font-size: calc(var(--type-body-l-size) * var(--display-scale));
 }
@@ -1551,7 +1565,7 @@ html.is-long-page {
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--grid-gap);
+  gap: var(--card-row-gap) var(--grid-gap);
 }
 
 .project-card {
@@ -1564,7 +1578,7 @@ html.is-long-page {
 .project-card-media {
   position: relative;
   aspect-ratio: 796 / 450;
-  margin-bottom: calc(10px * var(--display-scale));
+  margin-bottom: 0;
   overflow: hidden;
   border-radius: var(--card-radius);
   background: #f1f1f1;
@@ -1903,8 +1917,7 @@ html.is-long-page {
 @media (max-width: 760px) {
   .projects-page,
   .case-main {
-    --page-pad: var(--space-200);
-    padding-top: 104px;
+    padding-top: var(--page-top);
   }
 
   .page-fade {
@@ -2310,10 +2323,6 @@ html.is-long-page {
   font: inherit;
   cursor: pointer;
   transition: background-color 250ms ease, opacity 250ms ease;
-}
-
-.case-slider-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.16);
 }
 
 .case-slider-btn:disabled {
@@ -3051,10 +3060,6 @@ p.cv-item-title {
   transition: background 200ms ease;
 }
 
-.case-lightbox-btn:hover {
-  background: rgb(255 255 255 / 22%);
-}
-
 .case-lightbox-prev { left: 3vmin; }
 .case-lightbox-next { right: 3vmin; }
 
@@ -3136,26 +3141,10 @@ p.cv-item-title {
     -webkit-tap-highlight-color: transparent;
   }
 
-  .menu-toggle span {
-    display: block;
-    width: 18px;
-    height: 1.6px;
-    border-radius: 2px;
-    background: #fff;
-    transition: transform 420ms var(--ease-soft-blur-in), opacity 200ms ease;
-  }
+  .menu-toggle .menu-close-icon { display: none; }
+  body.is-menu-open .menu-toggle .menu-icon { display: none; }
+  body.is-menu-open .menu-toggle .menu-close-icon { display: inline-flex; }
 
-  body.is-menu-open .menu-toggle span:nth-child(1) {
-    transform: translateY(6.6px) rotate(45deg);
-  }
-
-  body.is-menu-open .menu-toggle span:nth-child(2) {
-    opacity: 0;
-  }
-
-  body.is-menu-open .menu-toggle span:nth-child(3) {
-    transform: translateY(-6.6px) rotate(-45deg);
-  }
 
   .nav-pill {
     position: fixed;
@@ -3433,7 +3422,7 @@ p.cv-item-title {
   cursor: pointer;
   transition: background 180ms ease;
 }
-.film-player-button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.film-player-button svg { display: block; width: 18px; height: 18px;  }
 
 .film-player-button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 .film-player-close { top: -64px; right: 0; }
@@ -3588,8 +3577,8 @@ h2.cv-label {
 
 .case-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) calc(368px * var(--display-scale));
-  gap: calc(40px * var(--display-scale));
+  grid-template-columns: minmax(0, 1fr) var(--case-aside-w);
+  gap: var(--case-gap);
   align-items: start;
 }
 
@@ -3602,7 +3591,10 @@ h2.cv-label {
 
 .case-aside {
   position: sticky;
-  top: calc(120px * var(--display-scale));
+  top: var(--chrome-top);
+  min-width: 0;
+  padding-top: calc(68px * var(--display-scale));
+  overflow-wrap: anywhere;
 }
 
 /* В узкой панели 12-колоночная сетка инфо не нужна */
@@ -3653,6 +3645,11 @@ h2.cv-label {
   .case-aside {
     position: static;
     order: -1;
+    padding-top: 0;
+  }
+
+  body[data-case] .case-main {
+    padding-top: var(--page-top);
   }
 
   .case-aside .case-title {
@@ -3707,7 +3704,7 @@ body[data-case] .topbar {
 
 .case-close {
   position: fixed;
-  top: calc(28px * var(--display-scale));
+  top: var(--chrome-top);
   right: var(--page-pad);
   z-index: 5;
   display: inline-flex;
@@ -3718,7 +3715,7 @@ body[data-case] .topbar {
 /* стрелки на той же высоте, что крестик, и по левому краю панели */
 .case-controls {
   position: fixed;
-  top: calc(28px * var(--display-scale));
+  top: var(--chrome-top);
   left: calc(100vw - var(--page-pad) - var(--case-aside-w));
   right: auto;
   z-index: 5;
@@ -3754,16 +3751,12 @@ body[data-case] .topbar {
 
 
 /* Кейс: контент начинается сразу под кнопками и выровнен с ними по краям */
-body[data-case] .case-main {
-  --case-aside-w: calc(368px * var(--display-scale));
-  --case-gap: calc(40px * var(--display-scale));
-  padding-top: calc(28px * var(--display-scale));
+@media (min-width: 1001px) {
+  body[data-case] .case-main {
+    padding-top: var(--chrome-top);
+  }
 }
 
-body[data-case] .case-layout {
-  grid-template-columns: minmax(0, 1fr) var(--case-aside-w);
-  gap: var(--case-gap);
-}
 
 /* ---- 5. плашки темнее на 30% ---- */
 
@@ -3779,13 +3772,13 @@ body[data-case] .case-layout {
 }
 
 .project-card-media {
-  clip-path: inset(0 0 0 0);
+  clip-path: inset(0 0 0 0 round var(--card-radius));
   transition: clip-path 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .project-card:hover .project-card-media,
 .project-card:focus-visible .project-card-media {
-  clip-path: inset(0 0 calc(34px * var(--display-scale)) 0);
+  clip-path: inset(0 0 var(--card-crop) 0 round var(--card-radius));
 }
 
 .project-card-caption {
@@ -3796,7 +3789,8 @@ body[data-case] .case-layout {
   z-index: 3;
   display: flex;
   align-items: center;
-  height: calc(34px * var(--display-scale));
+  height: var(--card-caption-height);
+  line-height: var(--card-caption-height);
   color: var(--ink-heading);
   font-size: calc(14px * var(--display-scale));
   opacity: 0;
@@ -3829,7 +3823,7 @@ body[data-case] .case-layout {
 
 .project-card:hover .project-card-tags,
 .project-card:focus-visible .project-card-tags {
-  bottom: calc(46px * var(--display-scale));
+  bottom: calc(var(--card-crop) + 12px * var(--display-scale));
 }
 
 /* «Холст»: стопка занимает не всю площадь карточки, поэтому подпись ставим
@@ -3881,13 +3875,6 @@ h2.cv-label,
 }
 
 
-/* Telegram в футере — обычной текстовой ссылкой, как раньше была почта */
-.footer-cta {
-  width: 100%;
-  color: var(--role);
-  text-decoration: none;
-  transition: color var(--motion-fast) var(--ease-in-out-quart);
-}
 
 
 
@@ -3911,7 +3898,7 @@ h2.cv-label,
 .about-page {
   width: min(100%, calc(620px * var(--display-scale)));
   margin: 0 auto;
-  padding: calc(120px * var(--display-scale)) 0 calc(160px * var(--display-scale));
+  padding: 0 0 calc(160px * var(--display-scale));
   color: var(--ink-body);
 }
 
@@ -4065,10 +4052,6 @@ h2.cv-label,
 }
 
 @media (max-width: 760px) {
-  .about-page {
-    padding-top: calc(96px * var(--display-scale));
-  }
-
   .about-fact {
     grid-template-columns: 1fr;
     gap: calc(2px * var(--display-scale));
@@ -4079,38 +4062,15 @@ h2.cv-label,
   }
 }
 
-/* ==========================================================================
-   Единый стиль «парящих» кнопок: плеер, лайтбокс, слайдер, плёнка.
-   Тот же рецепт, что у плашек сайта, — тёмная полупрозрачность, blur,
-   внутренняя окантовка и свечение.
-   ========================================================================== */
-
+/* Shared dark surfaces; interactive states are defined once below. */
 .film-player-button,
 .case-lightbox-btn,
 .case-slider-controls,
 .case-film-play {
-  background: rgb(13 13 13 / 92%);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: var(--ink);
   color: #fff;
   border-radius: 999px;
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 6%),
-    inset 0 0 56px 0 rgb(255 255 255 / 15%),
-    var(--pill-shadow);
-  transition:
-    background-color 0.3s cubic-bezier(0.3, 1.2, 0.5, 1),
-    box-shadow 0.3s cubic-bezier(0.3, 1.2, 0.5, 1);
-}
-
-.film-player-button:hover,
-.case-lightbox-btn:hover,
-.case-slider-controls:hover {
-  background: rgb(13 13 13 / 97%);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 10%),
-    inset 0 0 56px 0 rgb(255 255 255 / 22%),
-    var(--pill-shadow);
+  box-shadow: var(--pill-shadow);
 }
 
 .film-player-button {
@@ -4189,7 +4149,6 @@ h2.cv-label,
 /* Кнопка «Написать в Telegram» в футере — дефолтная чёрная кнопка */
 .footer-cta {
   width: auto;
-  color: #fff;
   letter-spacing: var(--type-button-tracking);
   text-decoration: none;
 }
@@ -4197,36 +4156,143 @@ h2.cv-label,
 
 
 
-/* ==========================================================================
-   Единый ховер чёрных кнопок: лёгкое просветление прозрачностью.
-   Одинаково для стрелок/крестика кейса, «Скачать PDF», «Написать в Telegram»,
-   плеера, лайтбокса и слайдера. Реагирует только та кнопка, на которой курсор.
-   ========================================================================== */
-
-.cv-button,
-.footer-cta,
+/* Match navigation: a stable dark surface and a soft text-color hover. */
+.menu-toggle,
+.case-film-play,
+.film-player-toggle span,
 .case-control,
 .case-close,
 .film-player-button,
 .case-lightbox-btn,
 .case-slider-btn {
-  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--muted-on-dark);
+  transition: color var(--motion-soft-blur) var(--ease-soft-blur-in);
 }
 
-.cv-button:hover,
-.cv-button:focus-visible,
-.footer-cta:hover,
-.footer-cta:focus-visible,
-.case-control:hover,
-.case-control:focus-visible,
-.case-close:hover,
-.case-close:focus-visible,
-.film-player-button:hover,
-.film-player-button:focus-visible,
-.case-lightbox-btn:hover,
-.case-lightbox-btn:focus-visible,
-.case-slider-btn:hover:not(:disabled),
-.case-slider-btn:focus-visible {
-  opacity: 0.72;
+:is(.menu-toggle, .case-control, .case-close, .film-player-button, .case-lightbox-btn, .case-slider-btn):not(:disabled):is(:hover, :focus-visible) {
+  color: #fff;
 }
 
+:is(.case-control, .case-close, .case-lightbox-btn, .case-slider-btn):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+
+.case-slider-btn:disabled {
+  color: #fff;
+  opacity: 0.3;
+}
+
+.projects-canvas {
+  padding-top: calc(120px * var(--display-scale));
+}
+
+.projects-listing section[id] {
+  scroll-margin-top: var(--page-top);
+}
+
+.case-layout > *,
+.case-meta-row > * {
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cv-button, .case-control, .case-close,
+  .film-player-button, .case-lightbox-btn, .case-slider-btn {
+    transition: none;
+  }
+}
+
+/* Original Hairline UI and Fluent SVGs use currentColor throughout. */
+.ui-icon {
+  display: block;
+  flex: none;
+  width: var(--icon-size, 20px);
+  height: var(--icon-size, 20px);
+}
+[data-icon], .case-link { display: inline-flex; align-items: center; }
+.case-link { gap: calc(4px * var(--display-scale)); }
+.case-link .ui-icon { --icon-size: 16px; }
+.case-control, .case-close, .case-slider-btn, .case-lightbox-btn {
+  --icon-size: calc(20px * var(--display-scale));
+}
+
+/* CTA reference: stable fill, white text, gradient rim and a soft inner glow. */
+.cv-button {
+  position: relative;
+  justify-content: center;
+  gap: calc(8px * var(--display-scale));
+  isolation: isolate;
+  color: #fff;
+  background: #1c1c1c;
+}
+.cv-button::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #dbdbdb, #000);
+  content: "";
+  opacity: 0;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  transition: opacity var(--motion-soft-blur) var(--ease-soft-blur-in);
+}
+.cv-button::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 calc(13.6px * var(--display-scale)) #fff;
+  content: "";
+  opacity: 0;
+  transition: opacity var(--motion-soft-blur) var(--ease-soft-blur-in);
+}
+.cv-button:is(:hover, :focus-visible)::before { opacity: 0.5; }
+.cv-button:is(:hover, :focus-visible)::after { opacity: 1; }
+.cv-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.cv-button .ui-icon { --icon-size: 16px; }
+
+.sound-toggle {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color var(--motion-soft-blur) var(--ease-soft-blur-in);
+}
+.sound-toggle .ui-icon { --icon-size: 16px; }
+.sound-toggle:is(:hover, :focus-visible) { color: var(--ink); }
+.sound-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Touch has no hover reveal; keep the same 8px gap under the rounded image. */
+@media (hover: none), (max-width: 760px) {
+  .project-card:not(.project-card-stacked) { padding-bottom: var(--card-crop); }
+  .project-card:not(.project-card-stacked) .project-card-media { clip-path: none; }
+  .project-card:not(.project-card-stacked):is(:hover, :focus-visible) .project-card-tags {
+    bottom: calc(12px * var(--display-scale));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv-button::before, .cv-button::after, .sound-toggle { transition: none; }
+}
+
+.case-film-tile:is(:hover, :focus-visible) .case-film-play,
+.film-player-toggle:is(:hover, :focus-visible) span { color: #fff; }
+.film-player-media.is-playing .film-player-toggle:is(:hover, :focus-visible) span { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .menu-toggle, .case-film-play, .film-player-toggle span { transition: none; }
+}
