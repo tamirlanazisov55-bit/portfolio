@@ -154,7 +154,6 @@ function initCaseCursor() {
     { passive: true },
   );
 
-  document.addEventListener("scroll", hideCaseCursor, { passive: true });
 }
 
 initCaseCursor();
@@ -165,17 +164,21 @@ initCaseCursor();
    поэтому автоплей-политика браузеров не мешает. Выключатель — в навигации,
    состояние запоминаем в localStorage.
    -------------------------------------------------------------------------- */
-const SOUND_MIN_GAP = 90;
-const soundState = { last: 0, element: null };
+const SOUND_MIN_GAP = 35;
+const SOUND_POOL_SIZE = 4;
+const SOUND_VOLUME = 0.56;
+const soundState = { last: 0, pool: [], index: 0 };
 
-function getSoundElement() {
-  if (!soundState.element) {
+// Небольшой пул плееров: если кликать часто, звук не «залипает» и не глохнет
+function ensureSoundPool() {
+  if (soundState.pool.length) return;
+  for (let i = 0; i < SOUND_POOL_SIZE; i += 1) {
     const audio = new Audio("./assets/sounds/click.wav");
     audio.preload = "auto";
-    audio.volume = 0.56;
-    soundState.element = audio;
+    audio.volume = SOUND_VOLUME;
+    audio.load();
+    soundState.pool.push(audio);
   }
-  return soundState.element;
 }
 
 function playClickSound() {
@@ -183,7 +186,9 @@ function playClickSound() {
   if (now - soundState.last < SOUND_MIN_GAP) return;
   soundState.last = now;
 
-  const audio = getSoundElement();
+  ensureSoundPool();
+  const audio = soundState.pool[soundState.index % SOUND_POOL_SIZE];
+  soundState.index += 1;
   try {
     audio.currentTime = 0;
     audio.play().catch(() => {});
@@ -1177,7 +1182,7 @@ function randomBetween(min, max) {
 
 function pickFooterArtifactSize() {
   const viewportScale = Math.min(2, Math.max(0.72, getDisplayScale()));
-  const sizes = [132, 156, 184, 216, 252, 292, 328];
+  const sizes = [66, 78, 92, 108, 126, 146, 164];
   return sizes[Math.floor(Math.random() * sizes.length)] * viewportScale * footerArtifactSizeMultiplier;
 }
 
