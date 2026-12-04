@@ -452,7 +452,6 @@ window.CASES = [
     country: "Россия",
     chips: { ru: ["Айдентика", "Веб"], en: ["Identity", "Web"] },
     sections: ["projects"],
-    hover: "./assets/cases/isptech-hover.webp",
     title: "ISPTECH",
     year: "2025",
     cover: "./assets/cases-figma/project-isptech.webp",
