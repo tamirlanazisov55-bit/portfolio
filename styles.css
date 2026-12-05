@@ -438,7 +438,7 @@ button {
   padding: 0 10px;
   border-radius: 999px;
   color: var(--muted-on-dark);
-  font-weight: 600;
+  font-weight: var(--font-medium);
   line-height: 1;
   letter-spacing: var(--type-button-tracking);
   white-space: nowrap;
@@ -4301,7 +4301,7 @@ h2.cv-label,
 .case-lightbox-btn {
   font-family: var(--font-main);
   font-size: calc(var(--type-button-size) * var(--display-scale));
-  font-weight: 600;
+  font-weight: var(--font-medium);
   line-height: 1;
   letter-spacing: var(--type-button-tracking);
 }
