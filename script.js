@@ -139,7 +139,7 @@ function paintCaseCursor() {
 function moveCaseCursor(time) {
   caseCursor.frame = 0;
   if (!caseCursor.target) return;
-  const elapsed = caseCursor.lastTime ? Math.min(time - caseCursor.lastTime, 64) : 1000 / 60;
+  const elapsed = caseCursor.lastTime ? Math.max(0, time - caseCursor.lastTime) : 1000 / 60;
   caseCursor.lastTime = time;
   // Time-based easing keeps the same soft delay at 60Hz and 120Hz.
   const blend = caseCursorReducedMotion.matches ? 1 : 1 - Math.exp(-elapsed / 90);
@@ -214,6 +214,7 @@ function initCaseCursor() {
       caseCursor.y = caseCursor.targetY;
       paintCaseCursor();
     } else if (!caseCursor.frame) {
+      caseCursor.lastTime = performance.now();
       caseCursor.frame = requestAnimationFrame(moveCaseCursor);
     }
   }, { passive: true });
