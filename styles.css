@@ -4398,6 +4398,7 @@ h2.cv-label,
   .projects-head :is(h1, h2) { font-size: 20px; line-height: 1.2; }
   .projects-grid { gap: var(--card-row-gap) 12px; }
   .project-card-caption { font-size: 13px; }
+  .project-card-cta, .case-cursor { display: none; }
   .project-card-tags { left: 10px; bottom: 10px; gap: 4px; }
   .project-card-tag { padding: 5px 8px; font-size: 11px; }
   .project-card:hover .project-card-tags,
