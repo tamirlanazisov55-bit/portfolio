@@ -1700,7 +1700,7 @@ html.is-long-page {
   grid-template-columns: minmax(calc(88px * var(--display-scale)), 0.6fr) 1fr;
   gap: var(--spacing-gap-md);
   padding: calc(10px * var(--display-scale)) 0;
-  border-top: 1px solid rgb(28 28 28 / 10%);
+  border-top: 0;
 }
 
 .case-meta-row:last-child {
@@ -2133,8 +2133,8 @@ html.is-long-page {
 .case-article-quote {
   margin-top: calc(16px * var(--display-scale));
   margin-bottom: calc(16px * var(--display-scale));
-  padding-left: calc(20px * var(--display-scale));
-  border-left: 2px solid var(--ink);
+  padding-left: 0;
+  border-left: 0;
 }
 
 .case-article-quote p {
@@ -2612,11 +2612,11 @@ html[lang="ru"] .only-en {
   grid-template-columns: var(--cv-label) 1fr;
   gap: calc(12px * var(--display-scale));
   padding: calc(8px * var(--display-scale)) 0;
-  border-top: 1px solid rgb(28 28 28 / 10%);
+  border-top: 0;
 }
 
 .cv-contacts > div:last-child {
-  border-bottom: 1px solid rgb(28 28 28 / 10%);
+  border-bottom: 0;
 }
 
 .cv-skills > div {
@@ -2640,7 +2640,7 @@ html[lang="ru"] .only-en {
   grid-template-columns: var(--cv-label) 1fr;
   gap: calc(12px * var(--display-scale));
   padding: calc(18px * var(--display-scale)) 0;
-  border-top: 1px solid rgb(28 28 28 / 10%);
+  border-top: 0;
 }
 
 .cv-label {
@@ -4452,4 +4452,41 @@ h2.cv-label,
 }
 @media (min-width: 600px) and (max-width: 760px) {
   .projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Icon actions keep their hit area, without a visible button shell. */
+.menu-toggle,
+.case-control,
+.case-close,
+.about-close,
+.film-player-button,
+.case-lightbox-btn,
+.case-film-play,
+.case-slider-btn,
+.sound-toggle {
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+}
+:is(.menu-toggle, .case-control, .case-close, .about-close) {
+  color: var(--ink-body);
+  transition: color var(--control-transition);
+}
+:is(.menu-toggle, .case-control, .case-close, .about-close):not(:disabled):is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+.film-player-button,
+.case-lightbox-btn,
+.case-film-play,
+.film-player-toggle span {
+  color: rgb(255 255 255 / 72%);
+}
+.case-film-play .ui-icon,
+.film-player-toggle .ui-icon {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
+}
+:is(.menu-toggle, .case-control, .case-close, .about-close, .film-player-button, .case-lightbox-btn, .case-slider-btn, .sound-toggle):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -6px;
 }
