@@ -1,11 +1,3 @@
-// Keep hover decoration separate from navigation/language active indicators.
-for (const pill of document.querySelectorAll(".pill")) {
-  const surface = document.createElement("span");
-  surface.className = "pill-hover-surface";
-  surface.setAttribute("aria-hidden", "true");
-  pill.append(surface);
-}
-
 const clocks = document.querySelectorAll(".clock");
 const languageOptions = document.querySelectorAll(".language-option");
 const languageSwitch = document.querySelector(".language-switch");
@@ -505,8 +497,6 @@ function applyLanguage(language, { persist = false } = {}) {
     const state = workCarouselState.get(section);
     updateWorkSection(section, state?.activeIndex || getWorkActiveIndex(section), { animate: false });
   }
-
-  requestAnimationFrame(updateNavIndicator);
 }
 
 function animateNavLanguageChange(language) {
@@ -533,12 +523,10 @@ function animateNavLanguageChange(language) {
     navPill.classList.remove("is-language-collapsing");
     navPill.classList.add("is-language-expanding");
     navPill.style.width = `${targetWidth}px`;
-    updateNavIndicator();
 
     navLanguageTimer = window.setTimeout(() => {
       navPill.classList.remove("is-language-expanding");
       navPill.style.width = "";
-      updateNavIndicator();
     }, 520);
   }, 240);
 }
@@ -587,7 +575,6 @@ function resetHomeState() {
   for (const item of navLinks) {
     item.classList.remove("is-active");
   }
-  updateNavIndicator();
 
   history.replaceState(null, "", location.pathname + location.search);
   window.scrollTo(0, 0);
@@ -684,33 +671,6 @@ function closeAboutPanel({ immediate = false } = {}) {
   }, aboutCloseMotionMs);
 }
 
-function updateNavIndicator() {
-  if (!navPill) return;
-
-  const activeLink = navPill.querySelector("a.is-active");
-  const wasActive = navPill.classList.contains("has-active");
-  navPill.classList.toggle("has-active", Boolean(activeLink));
-
-  if (!activeLink) {
-    navPill.classList.add("is-ready");
-    return;
-  }
-
-  const navRect = navPill.getBoundingClientRect();
-  const linkRect = activeLink.getBoundingClientRect();
-  const scale = getDisplayScale();
-  // Absolute positioning starts inside the pill border, unlike bounding rects.
-  const activeX = (linkRect.left - navRect.left) / scale + navPill.scrollLeft - navPill.clientLeft;
-
-  navPill.style.setProperty("--nav-active-x", `${activeX}px`);
-  if (!wasActive) navPill.classList.add("is-indicator-entering");
-  navPill.style.setProperty("--nav-active-width", `${linkRect.width / scale}px`);
-  navPill.classList.add("is-ready");
-  if (!wasActive) {
-    requestAnimationFrame(() => requestAnimationFrame(() => navPill.classList.remove("is-indicator-entering")));
-  }
-}
-
 const homeSections = [...document.querySelectorAll(".home-projects[id], .footer-screen[id]")];
 
 for (const link of navLinks) {
@@ -757,12 +717,10 @@ function setRouteNavActive() {
 
   for (const item of navLinks) {
     const active = Boolean(routeHref) && item.getAttribute("href") === routeHref;
-    item.classList.toggle("is-active", active);
+    item.classList.remove("is-active");
     if (active) item.setAttribute("aria-current", routeHref.endsWith("#contact") ? "location" : "page");
     else item.removeAttribute("aria-current");
   }
-
-  updateNavIndicator();
 }
 
 function scheduleAboutClose() {
@@ -831,9 +789,8 @@ if (aboutCloseButton) {
 
 function setAboutNavActive() {
   for (const item of navLinks) {
-    item.classList.toggle("is-active", item.dataset.panel === "about");
+    item.classList.remove("is-active");
   }
-  updateNavIndicator();
 }
 
 for (const link of navLinks) {
@@ -855,9 +812,8 @@ for (const link of navLinks) {
     } else {
       closeAboutPanel();
       for (const item of navLinks) {
-        item.classList.toggle("is-active", item === link);
+        item.classList.remove("is-active");
       }
-      updateNavIndicator();
     }
   });
 }
@@ -891,7 +847,6 @@ window.addEventListener("resize", () => {
     const state = workCarouselState.get(section);
     updateWorkSection(section, state?.activeIndex || 0, { animate: false });
   }
-  updateNavIndicator();
 });
 
 window.addEventListener("scroll", () => {
