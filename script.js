@@ -90,7 +90,7 @@ preloadFooterArtifacts();
 /* Native pointer + a softly trailing case label, offset to its right. */
 const caseCursor = {
   element: null, target: null, frame: 0, lastTime: 0,
-  x: 0, y: 0, targetX: 0, targetY: 0, width: 0, height: 0, scale: 1,
+  x: 0, y: 0, targetX: 0, targetY: 0, pointerX: 0, pointerY: 0, width: 0, height: 0, scale: 1,
 };
 const caseCursorQuery = window.matchMedia("(min-width: 761px) and (hover: hover) and (pointer: fine)");
 const caseCursorReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -118,6 +118,8 @@ function readDisplayScale() {
 }
 
 function setCaseCursorDestination(event) {
+  caseCursor.pointerX = event.clientX;
+  caseCursor.pointerY = event.clientY;
   const margin = 12;
   const gap = 18 * caseCursor.scale;
   const rightX = event.clientX + gap;
@@ -220,7 +222,12 @@ function initCaseCursor() {
   }, { passive: true });
 
   document.addEventListener("pointerleave", hideCaseCursor, { passive: true });
-  window.addEventListener("scroll", hideCaseCursor, { passive: true });
+  window.addEventListener("scroll", () => {
+    if (!caseCursor.target) return;
+    const card = document.elementFromPoint(caseCursor.pointerX, caseCursor.pointerY)?.closest(".project-card");
+    if (card && caseCursorQuery.matches) caseCursor.target = card;
+    else hideCaseCursor();
+  }, { passive: true });
   window.addEventListener("resize", hideCaseCursor, { passive: true });
   window.addEventListener("blur", hideCaseCursor);
   window.addEventListener("pagehide", hideCaseCursor);
