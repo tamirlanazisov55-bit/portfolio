@@ -4401,7 +4401,8 @@ h2.cv-label,
   .project-card-tags { left: 10px; bottom: 10px; gap: 4px; }
   .project-card-tag { padding: 5px 8px; font-size: 11px; }
   .project-card:hover .project-card-tags,
-  .project-card:focus-visible .project-card-tags { bottom: 10px; }
+  .project-card:focus-visible .project-card-tags,
+  .project-card:not(.project-card-stacked):is(:hover, :focus-visible) .project-card-tags { bottom: 10px; }
 
   .case-controls { left: var(--page-pad); right: auto; gap: 8px; }
   .case-control, .case-close, .case-lightbox-btn,
