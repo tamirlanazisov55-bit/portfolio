@@ -87,12 +87,14 @@ function preloadFooterArtifacts() {
 
 preloadFooterArtifacts();
 
-/* --------------------------------------------------------------------------
-   Курсор-плашка на карточках кейсов: вместо стрелки показываем пилюлю
-   «Смотреть кейс» (по макету: 37px высотой, radius 999, чёрный 40%,
-   backdrop blur 24px, белый текст 100%).
-   -------------------------------------------------------------------------- */
-const caseCursor = { element: null, target: null, frame: 0, x: 0, y: 0, scale: 1 };
+/* Native pointer + a softly trailing case label, offset to its right. */
+const caseCursor = {
+  element: null, target: null, frame: 0, lastTime: 0,
+  x: 0, y: 0, targetX: 0, targetY: 0, width: 0, height: 0, scale: 1,
+};
+const caseCursorQuery = window.matchMedia("(min-width: 761px) and (hover: hover) and (pointer: fine)");
+const caseCursorReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const caseCursorLabels = { ru: "Смотреть кейс", en: "View case" };
 
 function ensureCaseCursor() {
   if (caseCursor.element) return caseCursor.element;
@@ -103,8 +105,6 @@ function ensureCaseCursor() {
   caseCursor.element = pill;
   return pill;
 }
-
-const caseCursorLabels = { ru: "Смотреть кейс", en: "View case" };
 
 function caseCursorLabel() {
   return caseCursorLabels[document.documentElement.lang === "en" ? "en" : "ru"];
@@ -117,64 +117,114 @@ function readDisplayScale() {
   return Number.isFinite(value) && value > 0 ? value : 1;
 }
 
-function moveCaseCursor() {
-  caseCursor.frame = 0;
-  const pill = caseCursor.element;
-  if (!pill) return;
-  pill.style.transform = `translate3d(${caseCursor.x}px, ${caseCursor.y}px, 0) translate(-50%, -50%) scale(${caseCursor.scale})`;
+function setCaseCursorDestination(event) {
+  const margin = 12;
+  const gap = 18 * caseCursor.scale;
+  const rightX = event.clientX + gap;
+  // Keep the label readable at the viewport edge; use the left side if needed.
+  const x = rightX + caseCursor.width <= window.innerWidth - margin
+    ? rightX : event.clientX - gap - caseCursor.width;
+  caseCursor.targetX = Math.max(margin, Math.min(x, window.innerWidth - margin - caseCursor.width));
+  caseCursor.targetY = Math.max(margin, Math.min(
+    event.clientY - caseCursor.height / 2,
+    window.innerHeight - margin - caseCursor.height,
+  ));
 }
 
-function showCaseCursor(event) {
+function paintCaseCursor() {
+  if (!caseCursor.element) return;
+  caseCursor.element.style.transform = `translate3d(${caseCursor.x}px, ${caseCursor.y}px, 0) scale(${caseCursor.scale})`;
+}
+
+function moveCaseCursor(time) {
+  caseCursor.frame = 0;
+  if (!caseCursor.target) return;
+  const elapsed = caseCursor.lastTime ? Math.min(time - caseCursor.lastTime, 64) : 1000 / 60;
+  caseCursor.lastTime = time;
+  // Time-based easing keeps the same soft delay at 60Hz and 120Hz.
+  const blend = caseCursorReducedMotion.matches ? 1 : 1 - Math.exp(-elapsed / 90);
+  caseCursor.x += (caseCursor.targetX - caseCursor.x) * blend;
+  caseCursor.y += (caseCursor.targetY - caseCursor.y) * blend;
+  const settled = Math.hypot(caseCursor.targetX - caseCursor.x, caseCursor.targetY - caseCursor.y) < 0.1;
+  if (settled) {
+    caseCursor.x = caseCursor.targetX;
+    caseCursor.y = caseCursor.targetY;
+    caseCursor.lastTime = 0;
+  }
+  paintCaseCursor();
+  if (!settled) caseCursor.frame = requestAnimationFrame(moveCaseCursor);
+}
+
+function showCaseCursor(event, card) {
   const pill = ensureCaseCursor();
+  caseCursor.target = card;
   pill.textContent = caseCursorLabel();
   caseCursor.scale = readDisplayScale();
-  caseCursor.x = event.clientX;
-  caseCursor.y = event.clientY;
-  if (!caseCursor.frame) caseCursor.frame = requestAnimationFrame(moveCaseCursor);
+  caseCursor.width = pill.offsetWidth * caseCursor.scale;
+  caseCursor.height = pill.offsetHeight * caseCursor.scale;
+  setCaseCursorDestination(event);
+  caseCursor.x = caseCursor.targetX;
+  caseCursor.y = caseCursor.targetY;
+  caseCursor.lastTime = 0;
+  paintCaseCursor();
   pill.classList.add("is-visible");
 }
 
 function hideCaseCursor() {
   caseCursor.target = null;
+  if (caseCursor.frame) cancelAnimationFrame(caseCursor.frame);
+  caseCursor.frame = 0;
+  caseCursor.lastTime = 0;
   if (caseCursor.element) caseCursor.element.classList.remove("is-visible");
 }
 
 function initCaseCursor() {
-  if (window.matchMedia("(hover: none)").matches) return;
+  function hoveredCard(event) {
+    if (!caseCursorQuery.matches || event.pointerType === "touch") return null;
+    return event.target instanceof Element ? event.target.closest(".project-card") : null;
+  }
+  document.addEventListener("pointerover", (event) => {
+    const card = hoveredCard(event);
+    if (card && card !== caseCursor.target) showCaseCursor(event, card);
+  }, { passive: true });
 
-  document.addEventListener(
-    "pointerover",
-    (event) => {
-      const card = event.target.closest(".project-card");
-      if (!card || card === caseCursor.target) return;
-      caseCursor.target = card;
-      showCaseCursor(event);
-    },
-    { passive: true },
-  );
+  document.addEventListener("pointerout", (event) => {
+    const card = event.target instanceof Element ? event.target.closest(".project-card") : null;
+    if (!card || !caseCursor.target) return;
+    if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
+    hideCaseCursor();
+  }, { passive: true });
 
-  document.addEventListener(
-    "pointerout",
-    (event) => {
-      const card = event.target.closest(".project-card");
-      if (!card || !caseCursor.target) return;
-      if (event.relatedTarget && card.contains(event.relatedTarget)) return;
-      hideCaseCursor();
-    },
-    { passive: true },
-  );
+  document.addEventListener("pointermove", (event) => {
+    const card = hoveredCard(event);
+    if (!card) {
+      if (caseCursor.target) hideCaseCursor();
+      return;
+    }
+    if (card !== caseCursor.target) {
+      showCaseCursor(event, card);
+      return;
+    }
+    setCaseCursorDestination(event);
+    if (caseCursorReducedMotion.matches) {
+      if (caseCursor.frame) cancelAnimationFrame(caseCursor.frame);
+      caseCursor.frame = 0;
+      caseCursor.lastTime = 0;
+      caseCursor.x = caseCursor.targetX;
+      caseCursor.y = caseCursor.targetY;
+      paintCaseCursor();
+    } else if (!caseCursor.frame) {
+      caseCursor.frame = requestAnimationFrame(moveCaseCursor);
+    }
+  }, { passive: true });
 
-  document.addEventListener(
-    "pointermove",
-    (event) => {
-      if (!caseCursor.target) return;
-      caseCursor.x = event.clientX;
-      caseCursor.y = event.clientY;
-      if (!caseCursor.frame) caseCursor.frame = requestAnimationFrame(moveCaseCursor);
-    },
-    { passive: true },
-  );
-
+  document.addEventListener("pointerleave", hideCaseCursor, { passive: true });
+  window.addEventListener("scroll", hideCaseCursor, { passive: true });
+  window.addEventListener("resize", hideCaseCursor, { passive: true });
+  window.addEventListener("blur", hideCaseCursor);
+  window.addEventListener("pagehide", hideCaseCursor);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) hideCaseCursor(); });
+  caseCursorQuery.addEventListener?.("change", () => { if (!caseCursorQuery.matches) hideCaseCursor(); });
 }
 
 initCaseCursor();

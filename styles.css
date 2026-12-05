@@ -4080,7 +4080,7 @@ h2.cv-label,
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transform-origin: center;
+  transform-origin: top left;
   transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
 }
@@ -4089,10 +4089,10 @@ h2.cv-label,
   opacity: 1;
 }
 
-/* На устройствах с мышью штатный курсор на карточках прячем */
+/* Native link cursor remains visible beside the floating label. */
 @media (hover: hover) and (pointer: fine) {
   .project-card {
-    cursor: none;
+    cursor: pointer;
   }
 }
 
