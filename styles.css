@@ -4295,17 +4295,6 @@ h2.cv-label,
   }
 
   .topbar { gap: 8px; align-items: center; }
-  .topbar::before, .case-controls::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: calc(var(--chrome-top) + var(--control-height) + 16px);
-    z-index: -1;
-    background: linear-gradient(#fff 0%, rgb(255 255 255 / 96%) 70%, rgb(255 255 255 / 0%));
-    pointer-events: none;
-  }
   .logo-pill, .menu-toggle {
     width: var(--control-height);
     height: var(--control-height);
