@@ -437,14 +437,13 @@ button {
   min-height: 32px;
   padding: 0 10px;
   border-radius: 999px;
-  color: #fff;
+  color: var(--muted-on-dark);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
   white-space: nowrap;
   transform: translateY(0) scale(1);
-  transition: background-color 200ms ease,
-    color 200ms ease,
+  transition: color 200ms ease,
     opacity var(--motion-about-text) var(--ease-soft-blur-in),
     filter var(--motion-about-text) var(--ease-soft-blur-in),
     transform var(--motion-about-text) var(--ease-soft-blur-in);
@@ -456,7 +455,7 @@ button {
 .language-option:hover,
 .language-option.is-hovered,
 .language-option:focus-visible {
-  background: rgb(255 255 255 / 20%);
+  background: transparent;
   color: #fff;
 }
 
@@ -503,29 +502,6 @@ button {
   overflow: hidden;
   transform: scale(var(--display-scale));
   transform-origin: top right;
-}
-
-.language-switch::before {
-  box-sizing: border-box;
-  position: absolute;
-  top: var(--language-pad);
-  left: var(--language-pad);
-  width: calc((100% - (var(--language-pad) * 2)) / 2);
-  height: calc(100% - (var(--language-pad) * 2));
-  border-radius: 999px;
-  border: 0;
-  background: rgb(255 255 255 / 12%);
-  box-shadow: none;
-  content: "";
-  transform: translateX(0);
-}
-
-.language-switch.is-ready::before {
-  transition: transform var(--motion-soft-blur) var(--ease-soft-blur-in);
-}
-
-.language-switch[data-active="en"]::before {
-  transform: translateX(100%);
 }
 
 .language-option {
@@ -3169,12 +3145,12 @@ p.cv-item-title {
     padding: 0 16px;
     border-radius: 16px;
     font-size: 20px;
-    color: #fff;
+    color: var(--muted-on-dark);
     opacity: 0;
     transform: translate3d(0, -6px, 0);
     animation: none;
     transition: opacity 220ms ease, transform 420ms var(--ease-apple-panel),
-      background-color 200ms ease, color 200ms ease;
+      color 200ms ease;
   }
 
   body.is-menu-open .nav-pill a {
@@ -4328,5 +4304,5 @@ h2.cv-label,
 }
 @media (max-width: 760px) {
   .language-switch { --language-pad: 4px; }
-  .nav-pill a { color: #fff; }
+  .nav-pill a { color: var(--muted-on-dark); }
 }
