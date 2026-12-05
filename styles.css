@@ -66,7 +66,7 @@
   --control-background: #171717;
   --control-height: calc(48px * var(--display-scale));
   --control-icon-size: calc(20px * var(--display-scale));
-  --icon-action-size: calc(24px * var(--display-scale));
+  --icon-action-size: var(--control-icon-size);
   --icon-action-gap: calc(16px * var(--display-scale));
   --control-transition: 200ms ease;
   --navigation-shadow: 0 .722625px 2.45692px rgb(0 0 0 / .004),
@@ -93,7 +93,7 @@
   --card-caption-height: calc(18px * var(--display-scale));
   --card-caption-gap: calc(8px * var(--display-scale));
   --card-crop: calc(var(--card-caption-height) + var(--card-caption-gap));
-  --card-row-gap: calc(20px * var(--display-scale));
+  --card-row-gap: calc(8px * var(--display-scale));
   --hero-top: 181px;
   --hero-translate-y: 0px;
   --hero-transform-origin: top center;
@@ -166,6 +166,7 @@ button {
   border: 0;
   color: inherit;
   font: inherit;
+  font-weight: var(--font-regular);
   letter-spacing: var(--type-button-tracking);
   padding: 0;
 }
@@ -440,7 +441,7 @@ button {
   padding: 0 10px;
   border-radius: 999px;
   color: var(--muted-on-dark);
-  font-weight: var(--font-medium);
+  font-weight: var(--font-regular);
   line-height: 1;
   letter-spacing: var(--type-button-tracking);
   white-space: nowrap;
@@ -1531,7 +1532,7 @@ html.is-long-page {
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--card-row-gap) var(--grid-gap);
+  gap: var(--grid-gap);
 }
 
 .project-card {
@@ -4073,7 +4074,7 @@ h2.cv-label,
   color: #fff;
   font-family: var(--font-main);
   font-size: var(--type-button-size);
-  font-weight: var(--font-medium);
+  font-weight: var(--font-regular);
   line-height: var(--type-button-line);
   letter-spacing: var(--type-button-tracking);
   white-space: nowrap;
@@ -4159,6 +4160,7 @@ h2.cv-label,
 /* Original Hairline UI and Fluent SVGs use currentColor throughout. */
 .ui-icon {
   display: block;
+  overflow: visible;
   flex: none;
   width: var(--icon-size, 20px);
   height: var(--icon-size, 20px);
@@ -4266,7 +4268,7 @@ h2.cv-label,
 .case-lightbox-btn {
   font-family: var(--font-main);
   font-size: calc(var(--type-button-size) * var(--display-scale));
-  font-weight: var(--font-medium);
+  font-weight: var(--font-regular);
   line-height: 1;
   letter-spacing: var(--type-button-tracking);
 }
@@ -4291,7 +4293,7 @@ h2.cv-label,
     --control-icon-size: 18px;
     --card-caption-height: 20px;
     --card-caption-gap: 8px;
-    --card-row-gap: 32px;
+    --card-row-gap: 12px;
     --portrait-mobile-scale: .72;
     --navigation-shadow: 0 2px 12px rgb(0 0 0 / 6%);
   }
@@ -4386,7 +4388,7 @@ h2.cv-label,
   .home-projects[id], .footer-screen[id] { scroll-margin-top: 72px; }
   .projects-head { margin-bottom: 20px; }
   .projects-head :is(h1, h2) { font-size: 20px; line-height: 1.2; }
-  .projects-grid { gap: var(--card-row-gap) 12px; }
+  .projects-grid { gap: 12px; }
   .project-card-caption { font-size: 13px; }
   .project-card-cta, .case-cursor { display: none; }
   .project-card-tags { left: 10px; bottom: 10px; gap: 4px; }
@@ -4527,6 +4529,7 @@ h2.cv-label,
   .case-aside { padding-top: calc(var(--icon-action-size) + 20px * var(--display-scale)); }
 }
 @media (max-width: 1000px) {
+  .case-controls { left: var(--page-pad); right: auto; }
   body[data-case] .case-main {
     padding-top: calc(var(--chrome-top) + var(--icon-action-size) + 36px * var(--display-scale));
   }
@@ -4540,4 +4543,34 @@ h2.cv-label,
     width: var(--icon-action-size);
     height: var(--icon-action-size);
   }
+}
+
+/* Text controls use Regular; headings retain their own weight. */
+.type-button, .case-back, .cv-link, .case-link, .email-button,
+.work-actions a, .action-list a, .action-list button {
+  font-weight: var(--font-regular);
+}
+.about-head .about-lead { margin-top: calc(24px * var(--display-scale)); }
+
+/* Layout follows the painted SVG bounds, not its original square artboard. */
+:is(.menu-toggle, .case-control, .case-close, .about-close, .film-player-button, .film-player-toggle, .case-lightbox-btn, .case-film-play, .case-slider-btn, .sound-toggle) .ui-icon {
+  width: calc(var(--icon-size, 20px) * var(--icon-width-ratio, 1));
+  height: calc(var(--icon-size, 20px) * var(--icon-height-ratio, 1));
+}
+.menu-toggle, .case-control, .case-close, .about-close,
+.film-player-button, .case-lightbox-btn, .case-film-play,
+.case-slider-btn, .sound-toggle {
+  width: max-content;
+  height: max-content;
+}
+.menu-toggle { flex-basis: auto; }
+:is(.menu-toggle, .case-control, .case-close, .about-close, .film-player-button, .case-lightbox-btn, .case-slider-btn, .sound-toggle)::after {
+  top: 50%;
+  bottom: auto;
+  height: var(--control-height);
+  transform: translateY(-50%);
+}
+@media (max-width: 760px) {
+  .meta .sound-toggle { width: max-content; height: max-content; }
+  .about-head .about-lead { margin-top: 20px; }
 }

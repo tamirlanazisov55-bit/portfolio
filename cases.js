@@ -207,9 +207,9 @@
     direct.textContent = copy("Открыть файл", "Open video file");
     error.append(direct);
     const prev = el("button", "film-player-button film-player-prev", { type: "button", "aria-label": copy("Предыдущее", "Previous") });
-    prev.innerHTML = window.portfolioIcon("chevron-left");
+    prev.innerHTML = window.portfolioIcon("arrow-left");
     const next = el("button", "film-player-button film-player-next", { type: "button", "aria-label": copy("Следующее", "Next") });
-    next.innerHTML = window.portfolioIcon("chevron-right");
+    next.innerHTML = window.portfolioIcon("arrow-right");
     dialog.append(title, stage, prev, next, error);
     const syncPlayback = () => {
       stage.classList.toggle("is-playing", !video.paused && !video.ended);
@@ -437,25 +437,21 @@
     if (item.website) {
       const a = el("a", "case-link", { href: item.website, target: "_blank", rel: "noopener" });
       a.append(i18n("span", "", ui.website));
-      a.insertAdjacentHTML("beforeend", window.portfolioIcon("arrow-up-right"));
       links.append(a);
     }
     if (item.behance) {
       const a = el("a", "case-link", { href: item.behance, target: "_blank", rel: "noopener" });
       a.textContent = "Behance";
-      a.insertAdjacentHTML("beforeend", window.portfolioIcon("arrow-up-right"));
       links.append(a);
     }
     if (item.medium) {
       const a = el("a", "case-link", { href: item.medium, target: "_blank", rel: "noopener" });
       a.textContent = "Medium";
-      a.insertAdjacentHTML("beforeend", window.portfolioIcon("arrow-up-right"));
       links.append(a);
     }
     if (item.telegram) {
       const a = el("a", "case-link", { href: item.telegram, target: "_blank", rel: "noopener" });
       a.textContent = "Telegram";
-      a.insertAdjacentHTML("beforeend", window.portfolioIcon("arrow-up-right"));
       links.append(a);
     }
     if (links.childNodes.length) meta.append(metaRow(ui.links, links));
