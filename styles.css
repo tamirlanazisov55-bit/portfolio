@@ -66,6 +66,8 @@
   --control-background: #171717;
   --control-height: calc(48px * var(--display-scale));
   --control-icon-size: calc(20px * var(--display-scale));
+  --icon-action-size: calc(24px * var(--display-scale));
+  --icon-action-gap: calc(16px * var(--display-scale));
   --control-transition: 200ms ease;
   --navigation-shadow: 0 .722625px 2.45692px rgb(0 0 0 / .004),
     0 2.74624px 9.33722px rgb(0 0 0 / .02),
@@ -4489,4 +4491,53 @@ h2.cv-label,
 :is(.menu-toggle, .case-control, .case-close, .about-close, .film-player-button, .case-lightbox-btn, .case-slider-btn, .sound-toggle):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -6px;
+}
+
+/* Bare icons occupy a compact slot; the invisible hit area stays larger. */
+.menu-toggle,
+.case-control,
+.case-close,
+.about-close,
+.film-player-button,
+.case-lightbox-btn,
+.case-film-play,
+.case-slider-btn,
+.sound-toggle {
+  width: var(--icon-action-size);
+  height: var(--icon-action-size);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+.menu-toggle { flex-basis: var(--icon-action-size); }
+.case-control, .case-slider-btn { position: relative; }
+.case-controls { gap: var(--icon-action-gap); }
+:is(.menu-toggle, .case-control, .case-close, .about-close, .film-player-button, .case-lightbox-btn, .case-slider-btn, .sound-toggle)::after {
+  content: "";
+  position: absolute;
+  top: calc((var(--icon-action-size) - var(--control-height)) / 2);
+  bottom: calc((var(--icon-action-size) - var(--control-height)) / 2);
+  left: calc(-8px * var(--display-scale));
+  right: calc(-8px * var(--display-scale));
+}
+:is(.menu-toggle, .case-control, .case-close, .about-close, .film-player-button, .case-lightbox-btn, .case-slider-btn, .sound-toggle):focus-visible {
+  outline-offset: 2px;
+}
+@media (min-width: 1001px) {
+  .case-aside { padding-top: calc(var(--icon-action-size) + 20px * var(--display-scale)); }
+}
+@media (max-width: 1000px) {
+  body[data-case] .case-main {
+    padding-top: calc(var(--chrome-top) + var(--icon-action-size) + 36px * var(--display-scale));
+  }
+}
+
+@media (max-width: 760px) {
+  .meta .sound-toggle {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: var(--icon-action-size);
+    height: var(--icon-action-size);
+  }
 }
