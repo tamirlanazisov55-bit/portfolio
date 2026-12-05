@@ -63,6 +63,10 @@
   --muted-on-dark: rgb(255 255 255 / 32%);
   --role: rgb(0 0 0 / 32%);
   --pill-shadow: none;
+  --control-background: #171717;
+  --control-height: calc(48px * var(--display-scale));
+  --control-icon-size: calc(20px * var(--display-scale));
+  --control-transition: 200ms ease;
   --navigation-shadow: 0 .722625px 2.45692px rgb(0 0 0 / .004),
     0 2.74624px 9.33722px rgb(0 0 0 / .02),
     0 12px 40.8px rgb(0 0 0 / .08);
@@ -278,25 +282,24 @@ button {
   display: inline-flex;
   align-items: center;
   width: max-content;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: 999px;
-  /* Сплошной чёрный, как кнопка «Скачать PDF»: без размытия и без свечения */
-  background-color: var(--ink);
+  background-color: var(--control-background);
   background-clip: padding-box;
-  box-shadow: var(--pill-shadow);
+  box-shadow: var(--navigation-shadow);
 }
 
 /* У плашек ховера нет: они всегда просто чёрные */
 
 .logo-pill {
-  width: 47px;
-  height: 47px;
+  width: 48px;
+  height: 48px;
   position: relative;
   justify-self: start;
   justify-content: center;
   padding: 0;
   overflow: hidden;
-  flex: 0 0 47px;
+  flex: 0 0 48px;
   clip-path: inset(0 round 999px);
   contain: paint;
   isolation: isolate;
@@ -305,11 +308,7 @@ button {
   transition: box-shadow var(--motion-fast) var(--ease-in-out-quart);
 }
 
-.logo-pill:hover,
-.logo-pill.is-hovered,
-.logo-pill:focus-visible {
-  box-shadow: 0 1px 4px rgb(0 0 0 / 16%);
-}
+
 
 .logo-mark {
   position: relative;
@@ -396,7 +395,7 @@ button {
   gap: var(--spacing-gap-none);
   padding: 8px;
   border: 0;
-  background: #171717;
+  background: var(--control-background);
   box-shadow: var(--navigation-shadow);
   overflow: hidden;
   transform: scale(var(--display-scale));
@@ -497,7 +496,7 @@ button {
   justify-self: end;
   padding: var(--language-pad);
   border: 0;
-  background: #171717;
+  background: var(--control-background);
   box-shadow: var(--navigation-shadow);
   overflow: hidden;
   transform: scale(var(--display-scale));
@@ -1179,7 +1178,7 @@ button {
 
 .work-actions a:hover,
 .work-actions a:focus-visible {
-  background: #fff;
+  background: transparent;
   color: var(--ink);
 }
 
@@ -1641,7 +1640,7 @@ html.is-long-page {
 
 .case-back:hover,
 .case-back:focus-visible {
-  background: #fff;
+  background: transparent;
   color: var(--ink);
 }
 
@@ -3673,8 +3672,8 @@ body[data-case] .topbar {
 
 .case-control,
 .case-close {
-  width: calc(44px * var(--display-scale));
-  height: calc(44px * var(--display-scale));
+  width: var(--control-height);
+  height: var(--control-height);
   justify-content: center;
   padding: 0;
   color: #fff;
@@ -4014,15 +4013,15 @@ h2.cv-label,
 .case-lightbox-btn,
 .case-slider-controls,
 .case-film-play {
-  background: var(--ink);
+  background: var(--control-background);
   color: #fff;
   border-radius: 999px;
-  box-shadow: var(--pill-shadow);
+  box-shadow: var(--navigation-shadow);
 }
 
 .film-player-button {
-  width: calc(44px * var(--display-scale));
-  height: calc(44px * var(--display-scale));
+  width: var(--control-height);
+  height: var(--control-height);
   padding: calc(12px * var(--display-scale));
 }
 
@@ -4032,16 +4031,17 @@ h2.cv-label,
 }
 
 .case-lightbox-btn {
-  width: calc(44px * var(--display-scale));
-  height: calc(44px * var(--display-scale));
+  width: var(--control-height);
+  height: var(--control-height);
   margin-top: calc(-22px * var(--display-scale));
 }
 
 .case-film-play {
   display: grid;
   place-items: center;
-  width: calc(56px * var(--display-scale));
-  height: calc(56px * var(--display-scale));
+  width: var(--control-height);
+  height: var(--control-height);
+  --icon-size: var(--control-icon-size);
   font-size: calc(16px * var(--display-scale));
   text-shadow: none;
 }
@@ -4103,7 +4103,8 @@ h2.cv-label,
 
 
 
-/* Match navigation: a stable dark surface and a soft text-color hover. */
+/* Shared content-only hover for dark controls. */
+.cv-button,
 .menu-toggle,
 .case-film-play,
 .film-player-toggle span,
@@ -4113,21 +4114,22 @@ h2.cv-label,
 .case-lightbox-btn,
 .case-slider-btn {
   color: var(--muted-on-dark);
-  transition: color var(--motion-soft-blur) var(--ease-soft-blur-in);
+  transition: color var(--control-transition);
 }
 
-:is(.menu-toggle, .case-control, .case-close, .film-player-button, .case-lightbox-btn, .case-slider-btn):not(:disabled):is(:hover, :focus-visible) {
+:is(.cv-button, .menu-toggle, .case-control, .case-close, .film-player-button, .case-lightbox-btn, .case-slider-btn):not(:disabled):is(:hover, :focus-visible) {
   color: #fff;
 }
 
-:is(.case-control, .case-close, .case-lightbox-btn, .case-slider-btn):focus-visible {
+:is(.cv-button, .case-control, .case-close, .film-player-button, .case-lightbox-btn, .case-slider-btn):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -5px;
 }
 
 .case-slider-btn:disabled {
-  color: #fff;
-  opacity: 0.3;
+  color: rgb(255 255 255 / 16%);
+  opacity: 1;
+  cursor: default;
 }
 
 .projects-canvas {
@@ -4162,47 +4164,19 @@ h2.cv-label,
 .case-link { gap: calc(4px * var(--display-scale)); }
 .case-link .ui-icon { --icon-size: 16px; }
 .case-control, .case-close, .case-slider-btn, .case-lightbox-btn {
-  --icon-size: calc(20px * var(--display-scale));
+  --icon-size: var(--control-icon-size);
 }
 
-/* CTA reference: stable fill, white text, gradient rim and a soft inner glow. */
+/* Text CTA uses the same content-only interaction as navigation. */
 .cv-button {
-  position: relative;
   justify-content: center;
   gap: calc(8px * var(--display-scale));
-  isolation: isolate;
-  color: #fff;
-  background: #1c1c1c;
+  height: var(--control-height);
+  padding: 0 calc(18px * var(--display-scale));
+  background: var(--control-background);
+  text-decoration: none;
 }
-.cv-button::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  padding: 1px;
-  border-radius: inherit;
-  background: linear-gradient(180deg, #dbdbdb, #000);
-  content: "";
-  opacity: 0;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  transition: opacity var(--motion-soft-blur) var(--ease-soft-blur-in);
-}
-.cv-button::after {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  box-shadow: inset 0 0 calc(13.6px * var(--display-scale)) #fff;
-  content: "";
-  opacity: 0;
-  transition: opacity var(--motion-soft-blur) var(--ease-soft-blur-in);
-}
-.cv-button:is(:hover, :focus-visible)::before { opacity: 0.5; }
-.cv-button:is(:hover, :focus-visible)::after { opacity: 1; }
-.cv-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.cv-button .ui-icon { --icon-size: 16px; }
+.cv-button .ui-icon { --icon-size: calc(16px * var(--display-scale)); }
 
 .sound-toggle {
   position: absolute;
@@ -4219,7 +4193,7 @@ h2.cv-label,
   color: inherit;
   cursor: pointer;
   transform: translateY(-50%);
-  transition: color var(--motion-soft-blur) var(--ease-soft-blur-in);
+  transition: color var(--control-transition);
 }
 .sound-toggle .ui-icon { --icon-size: 16px; }
 .sound-toggle:is(:hover, :focus-visible) { color: var(--ink); }
@@ -4234,7 +4208,7 @@ h2.cv-label,
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cv-button::before, .cv-button::after, .sound-toggle { transition: none; }
+  .sound-toggle { transition: none; }
 }
 
 .case-film-tile:is(:hover, :focus-visible) .case-film-play,
@@ -4250,12 +4224,12 @@ h2.cv-label,
 .film-player-next {
   position: fixed;
   top: 50%;
-  width: calc(44px * var(--display-scale));
-  height: calc(44px * var(--display-scale));
+  width: var(--control-height);
+  height: var(--control-height);
   margin: 0;
   padding: 0;
   transform: translateY(-50%);
-  --icon-size: calc(20px * var(--display-scale));
+  --icon-size: var(--control-icon-size);
 }
 .case-lightbox-prev, .film-player-prev { left: max(16px, 3vmin); right: auto; }
 .case-lightbox-next, .film-player-next { right: max(16px, 3vmin); left: auto; }
@@ -4305,4 +4279,41 @@ h2.cv-label,
 @media (max-width: 760px) {
   .language-switch { --language-pad: 4px; }
   .nav-pill a { color: var(--muted-on-dark); }
+}
+
+/* Shared typography and surfaces; geometry is unaffected by hover. */
+.cv-button,
+.case-control,
+.case-close,
+.film-player-button,
+.case-lightbox-btn,
+.case-film-play {
+  border: 0;
+  background: var(--control-background);
+  box-shadow: var(--navigation-shadow);
+}
+.cv-button,
+.case-control,
+.case-close,
+.case-slider-btn,
+.film-player-button,
+.case-lightbox-btn {
+  font-family: var(--font-main);
+  font-size: calc(var(--type-button-size) * var(--display-scale));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.case-slider-controls { height: var(--control-height); padding: calc(8px * var(--display-scale)); }
+.case-slider-btn { width: calc(32px * var(--display-scale)); height: calc(32px * var(--display-scale)); }
+.case-back, .cv-link, .case-link, .email-button, .work-actions a, .action-list a, .action-list button {
+  color: var(--ink-body);
+  transition: color var(--control-transition);
+}
+:is(.case-back, .cv-link, .case-link, .email-button, .work-actions a, .action-list a, .action-list button):is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+@media (max-width: 760px) {
+  .case-slider-controls { height: auto; min-height: 76px; padding: 8px; }
+  .case-slider-btn { width: 60px; height: 60px; }
 }
