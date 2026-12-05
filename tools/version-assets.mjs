@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Проставляет ?v=<хеш> у CSS/JS по содержимому файлов.
+ * Проставляет ?v=<хеш> у CSS/JS/PDF по содержимому файлов.
  *
  *   node tools/version-assets.mjs
  *
@@ -15,8 +15,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
-// Что версионируем: файл -> расширение, в котором он подключается
-const ASSETS = ["styles.css", "icons.js", "sound.js", "cases.js", "cases-data.js", "script.js"];
+// Ресурсы, которые подключаются в HTML.
+const ASSETS = ["styles.css", "icons.js", "sound.js", "cases.js", "cases-data.js", "script.js", "assets/cv/tamirlan-azisov-cv-ru.pdf", "assets/cv/tamirlan-azisov-cv-en.pdf"];
 
 function hashOf(file) {
   const buf = fs.readFileSync(path.join(ROOT, file));
