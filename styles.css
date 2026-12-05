@@ -4368,20 +4368,19 @@ h2.cv-label,
   .logo-marquee { width: 100%; max-width: 100%; margin-top: 20px; }
 
   .meta.meta-hero, .meta.meta-inline {
-    position: relative;
+    position: fixed;
     top: auto;
-    bottom: auto;
-    left: auto;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
     width: max-content;
-    max-width: 100%;
+    max-width: calc(100% - 2 * var(--page-pad));
     min-height: 40px;
-    margin: 16px auto 0;
+    margin: 0;
     padding: 0;
     gap: 12px;
     font-size: 12px;
-    transform: none;
+    transform: translateX(-50%);
   }
-  .meta.meta-inline { margin-top: 48px; }
   .meta .sound-toggle {
     position: static;
     flex: none;
