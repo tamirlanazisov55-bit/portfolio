@@ -4236,43 +4236,6 @@ h2.cv-label,
 .case-lightbox-next, .film-player-next { right: max(16px, 3vmin); left: auto; }
 .film-player-button .ui-icon { width: var(--icon-size); height: var(--icon-size); }
 
-/* Mobile controls keep a minimum 60px height, including icon-only actions. */
-@media (max-width: 760px) {
-  button,
-  .language-option,
-  .nav-pill a,
-  .cv-button,
-  .case-control,
-  .case-close,
-  .logo-pill {
-    min-height: 60px;
-  }
-
-  .logo-pill,
-  .menu-toggle {
-    width: 68px;
-    height: 68px;
-    flex-basis: 68px;
-  }
-  .logo-hover-bg { width: 72px; height: 72px; }
-  .language-option { min-width: 60px; }
-  .nav-pill { top: calc(var(--chrome-top) + 76px); }
-
-  .case-control,
-  .case-close,
-  .case-lightbox-btn,
-  .film-player-prev,
-  .film-player-next,
-  .case-slider-btn,
-  .case-film-play {
-    width: 60px;
-    height: 60px;
-  }
-  .case-controls { right: calc(var(--page-pad) + 68px); }
-  .case-slider-controls { height: auto; min-height: 68px; padding: 4px; }
-  .meta.meta-hero { bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
-}
-
 .nav-pill a:focus-visible, .language-option:focus-visible {
   outline: 2px solid rgb(255 255 255 / 55%);
   outline-offset: -2px;
@@ -4315,7 +4278,188 @@ h2.cv-label,
 :is(.case-back, .cv-link, .case-link, .email-button, .work-actions a, .action-list a, .action-list button):is(:hover, :focus-visible) {
   color: var(--ink);
 }
+
+/* Mobile: quiet navigation, shared gutters, and case imagery first. */
 @media (max-width: 760px) {
-  .case-slider-controls { height: auto; min-height: 76px; padding: 8px; }
-  .case-slider-btn { width: 60px; height: 60px; }
+  :root {
+    --page-pad: clamp(16px, 4vw, 24px);
+    --page-top: calc(var(--chrome-top) + 84px);
+    --chrome-top: max(12px, env(safe-area-inset-top, 0px));
+    --control-height: 40px;
+    --control-icon-size: 18px;
+    --card-caption-height: 20px;
+    --card-caption-gap: 8px;
+    --card-row-gap: 32px;
+    --portrait-mobile-scale: .72;
+    --navigation-shadow: 0 2px 12px rgb(0 0 0 / 6%);
+  }
+
+  .topbar { gap: 8px; align-items: center; }
+  .topbar::before, .case-controls::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(var(--chrome-top) + var(--control-height) + 16px);
+    z-index: -1;
+    background: linear-gradient(#fff 0%, rgb(255 255 255 / 96%) 70%, rgb(255 255 255 / 0%));
+    pointer-events: none;
+  }
+  .logo-pill, .menu-toggle {
+    width: var(--control-height);
+    height: var(--control-height);
+    min-height: 0;
+    flex-basis: var(--control-height);
+    transform: none;
+  }
+  .logo-mark { width: 32px; height: 32px; flex-basis: 32px; }
+  .logo-hover-bg { width: 44px; height: 44px; }
+  .menu-toggle .ui-icon { --icon-size: var(--control-icon-size); }
+  .language-switch { --language-pad: 4px; }
+  .language-option {
+    min-width: 36px;
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .nav-pill {
+    top: calc(var(--chrome-top) + var(--control-height) + 8px);
+    left: var(--page-pad);
+    right: var(--page-pad);
+    max-height: calc(100dvh - var(--chrome-top) - 72px);
+    overflow-y: auto;
+  }
+  .nav-pill a, .nav-pill a.nav-extra {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  .cv-button {
+    min-height: var(--control-height);
+    padding: 0 16px;
+    font-size: 13px;
+  }
+
+  .hero {
+    min-height: 0;
+    padding: calc(var(--chrome-top) + 68px) var(--page-pad) 16px;
+  }
+  .intro {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(100%, 334px);
+    margin: 0 auto;
+    transform: none;
+  }
+  .portrait-stage {
+    width: 334px;
+    height: 358px;
+    flex: none;
+    aspect-ratio: auto;
+    margin-bottom: calc(358px * (var(--portrait-mobile-scale) - 1));
+    transform: scale(var(--portrait-mobile-scale));
+    transform-origin: top center;
+  }
+  .intro h1 { margin-top: -52px; font-size: 22px; line-height: 1.2; }
+  .intro p { font-size: 20px; line-height: 1.3; }
+  .logo-marquee { width: 100%; max-width: 100%; margin-top: 20px; }
+
+  .meta.meta-hero, .meta.meta-inline {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    width: max-content;
+    max-width: 100%;
+    min-height: 40px;
+    margin: 16px auto 0;
+    padding: 0;
+    gap: 12px;
+    font-size: 12px;
+    transform: none;
+  }
+  .meta.meta-inline { margin-top: 48px; }
+  .meta .sound-toggle {
+    position: static;
+    flex: none;
+    width: 32px;
+    height: 40px;
+    margin-left: -4px;
+    transform: none;
+  }
+
+  .home-projects { padding-top: 24px; }
+  .home-projects + .home-projects { padding-top: 64px; }
+  .home-projects[id], .footer-screen[id] { scroll-margin-top: 72px; }
+  .projects-head { margin-bottom: 20px; }
+  .projects-head :is(h1, h2) { font-size: 20px; line-height: 1.2; }
+  .projects-grid { gap: var(--card-row-gap) 12px; }
+  .project-card-caption { font-size: 13px; }
+  .project-card-tags { left: 10px; bottom: 10px; gap: 4px; }
+  .project-card-tag { padding: 5px 8px; font-size: 11px; }
+  .project-card:hover .project-card-tags,
+  .project-card:focus-visible .project-card-tags { bottom: 10px; }
+
+  .case-controls { left: var(--page-pad); right: auto; gap: 8px; }
+  .case-control, .case-close, .case-lightbox-btn,
+  .film-player-prev, .film-player-next, .case-film-play {
+    width: var(--control-height);
+    height: var(--control-height);
+    min-height: 0;
+  }
+  .film-player-button svg { width: var(--control-icon-size); height: var(--control-icon-size); }
+  .case-slider-controls { height: 40px; min-height: 0; padding: 4px; }
+  .case-slider-btn { width: 32px; height: 32px; }
+  .case-slider-title, .case-slider-count { font-size: 12px; }
+  .case-slider-bar { left: 12px; right: 12px; bottom: 12px; gap: 8px; }
+  .case-layout { gap: 24px; }
+  .case-stream, .case-stream .case-media { gap: 12px; }
+  .case-aside .case-title { font-size: 32px; line-height: 1.1; }
+  .case-aside .case-hero { margin-bottom: 20px; }
+  .case-subtitle { font-size: 16px; line-height: 1.4; margin-top: 8px; }
+  .case-aside .case-summary p { font-size: 16px; line-height: 1.45; }
+  .case-aside .case-meta { margin-top: 20px; }
+  .case-meta-row { gap: 12px; padding: 8px 0; }
+  .case-meta-row dt, .case-meta-row dd { font-size: 13px; line-height: 1.4; }
+  .case-article { gap: 20px; }
+  .case-article-p, .case-article-list { font-size: 16px; line-height: 1.45; }
+  .case-article-h { font-size: 24px; margin-top: 24px; }
+  .case-article-quote p { font-size: 18px; line-height: 1.4; }
+  .case-credits, .case-next { margin-top: 48px; }
+  .case-credits { grid-template-columns: 1fr; gap: 20px; }
+  .case-credits h2, .case-credits-list { grid-column: auto; }
+  .case-next-card { padding: 0; gap: 12px; border-radius: var(--card-radius); }
+  .case-next-text { padding: 0; gap: 4px; }
+  .case-next-title { font-size: 24px; line-height: 1.15; }
+  .case-next-subtitle { font-size: 16px; }
+  .case-main, .projects-page:not(.home-projects) { padding-bottom: 32px; }
+
+  .about-page { width: 100%; padding-bottom: 0; }
+  .about-head { margin-bottom: 40px; }
+  .about-name { font-size: 32px; line-height: 1.1; }
+  .about-role { margin-top: 12px; font-size: 15px; line-height: 1.4; }
+  .about-actions { margin-top: 20px; }
+  .about-lead { font-size: 18px; line-height: 1.45; }
+  .about-block + .about-block { margin-top: 48px; }
+  .about-title { margin-bottom: 20px; font-size: 13px; }
+  .about-job-head { flex-wrap: wrap; gap: 4px 12px; }
+  .about-job-title { font-size: 16px; }
+  .about-job-date { font-size: 13px; }
+  .about-list { font-size: 15px; }
+  .about-links { gap: 12px 20px; font-size: 15px; }
+
+  .footer-screen { min-height: 400px; min-height: max(400px, 60svh); }
+  .footer-message { width: calc(100% - 2 * var(--page-pad)); max-width: none; gap: 20px; }
+  .footer-message h2 { font-size: 20px; line-height: 1.3; }
+}
+@media (max-width: 360px) {
+  :root { --portrait-mobile-scale: .64; }
+  .intro h1 { margin-top: -44px; }
+  .about-job-head { flex-direction: column; }
+}
+@media (min-width: 600px) and (max-width: 760px) {
+  .projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
