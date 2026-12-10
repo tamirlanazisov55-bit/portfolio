@@ -9,10 +9,11 @@
  *      Open Graph и Twitter Card (между маркерами seo:start / seo:end).
  *   2. Пишет robots.txt и sitemap.xml.
  *
- * Описания кейсов берутся из cases-data.js (поле summary), обложки — из поля cover.
+ * Описания кейсов берутся из cases-data.js (поле summary), OG-картинки — из assets/og.
  * Повторный запуск безопасен: старый блок заменяется новым.
  */
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 import vm from "node:vm";
 import { execFileSync } from "node:child_process";
@@ -20,8 +21,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SITE = "https://tamirlan.space";
-const BEHANCE = "https://mir-s3-cdn-cf.behance.net/project_modules/";
-const OG_DEFAULT = `${SITE}/assets/og/og-default.jpg`;
+const OG_DEFAULT = ogImage("og-default.png");
 const BRAND = "Азисов Тамирлан";
 
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -33,16 +33,13 @@ function loadCases() {
   return sandbox.window.CASES || [];
 }
 
-/** Обложка кейса -> абсолютный URL, либо null, если картинки нет. */
-function coverUrl(cover) {
-  if (!cover) return null;
-  if (/^https?:\/\//i.test(cover)) return cover;
-  if (cover.startsWith("./")) {
-    const rel = cover.slice(2);
-    return exists(rel) ? `${SITE}/${rel}` : null;
-  }
-  // Путь без "./" — относительный путь Behance (fs_webp/..., max_3840_webp/...)
-  return BEHANCE + cover;
+/** Local minimal OG artwork, versioned so image caches see content changes. */
+function ogImage(name) {
+  const relative = `assets/og/${name}`;
+  const full = path.join(ROOT, relative);
+  if (!fs.existsSync(full)) throw new Error(`Нет ${relative}: запусти python3 tools/make-og-image.py`);
+  const hash = crypto.createHash("sha1").update(fs.readFileSync(full)).digest("hex").slice(0, 8);
+  return `${SITE}/${relative}?v=${hash}`;
 }
 
 const esc = (s) =>
@@ -88,6 +85,9 @@ function seoBlock({ title, description, url, image, type = "website", imageAlt, 
   );
   if (image) {
     lines.push(`<meta property="og:image" content="${esc(image)}" />`);
+    lines.push('<meta property="og:image:type" content="image/png" />');
+    lines.push('<meta property="og:image:width" content="1200" />');
+    lines.push('<meta property="og:image:height" content="630" />');
     if (imageAlt) lines.push(`<meta property="og:image:alt" content="${esc(imageAlt)}" />`);
   }
   lines.push(
@@ -136,7 +136,7 @@ inject(
       "Портфолио digital brand дизайнера: айдентика, сайты и интерфейсы для продуктов. Кейсы Luminous Labs, Mellow, HAQQ, Kinescope, Monite и других.",
     url: `${SITE}/`,
     image: OG_DEFAULT,
-    imageAlt: "Азисов Тамирлан — Digital Brand Designer",
+    imageAlt: BRAND,
   })
 );
 urls.push({ loc: `${SITE}/`, priority: "1.0" });
@@ -150,7 +150,7 @@ inject(
       "Обо мне: digital brand designer с опытом в Embacy, Only digital и VIP Avenue. Айдентика, сайты, интерфейсы, дизайн-системы. Резюме и контакты.",
     url: `${SITE}/about`,
     image: OG_DEFAULT,
-    imageAlt: "Тамирлан Азисов — CV",
+    imageAlt: BRAND,
     type: "profile",
   })
 );
@@ -183,7 +183,7 @@ for (const item of cases) {
   }
   const title = `${item.title} — ${BRAND}`;
   const summary = item.summary?.ru ? clamp(item.summary.ru) : clamp(item.subtitle?.ru || title);
-  const image = coverUrl(item.cover) || OG_DEFAULT;
+  const image = ogImage(`og-${item.slug}.png`);
   inject(
     file,
     seoBlock({
@@ -191,7 +191,7 @@ for (const item of cases) {
       description: summary,
       url: `${SITE}/cases/${item.slug}`,
       image,
-      imageAlt: `${item.title} — кейс ${BRAND}`,
+      imageAlt: item.title,
       type: "article",
     })
   );

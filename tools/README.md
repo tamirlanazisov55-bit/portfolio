@@ -14,7 +14,7 @@ node tools/build.mjs
 2. **`case-shells.mjs`** — заранее пишет содержимое кейсов в HTML, чтобы они оставались видимыми при задержке или отказе JavaScript.
 3. **`seo.mjs`** — пересобирает блок SEO в `<head>` каждой страницы (description, canonical,
    Open Graph, Twitter Card) и обновляет `robots.txt` + `sitemap.xml`.
-   Описания кейсов берутся из `cases-data.js` → `summary.ru`, картинка превью — из `cover`.
+   Описания кейсов берутся из `cases-data.js` → `summary.ru`, превью — из `assets/og`.
 4. **`version-assets.mjs`** — считает sha1 от содержимого `styles.css`, `script.js`,
    `icons.js`, `sound.js`, `cases.js`, `cases-data.js` и проставляет `?v=<хеш>` во всех HTML.
 
@@ -33,9 +33,15 @@ python3 tools/make-og-image.py     # превью 1200x630 для соцсете
 Размеры подобраны так, чтобы хватало 2× от CSS-размера (Retina). Оригиналы `.png`
 остаются в репозитории: они источник истины и фолбэк.
 
-`make-og-image.py` собирает `assets/og/og-default.jpg` из портрета и подписи.
-Шрифт ищется в `~/Downloads/Inter` и системных путях; можно передать свой:
-`python3 tools/make-og-image.py /путь/к/шрифту.ttf`.
+`make-og-image.py` собирает все OG-картинки 1200×630: чистый белый фон и одна
+центрированная строка Allo Regular, 44px. На главной и «Обо мне» используется имя,
+у кейсов — название проекта из `cases-data.js`. Никаких портретов, логотипов,
+линий и дополнительных подписей. Нужен Pillow с поддержкой FreeType/WOFF2.
+Шрифт берётся из репозитория (`assets/fonts/allo-var.woff2`); при необходимости
+можно передать путь к другому шрифту первым аргументом.
+
+После изменения названий кейсов запусти `python3 tools/make-og-image.py`, затем
+`node tools/build.mjs`. SEO-генератор подключит PNG и добавит хеш в URL превью.
 
 ## Если менял стили или скрипты
 
