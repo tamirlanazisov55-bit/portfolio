@@ -1429,3 +1429,150 @@ if (footerScreen && footerArtifactsLayer) {
   window.addEventListener("resize", sync);
   if ("ResizeObserver" in window) new ResizeObserver(sync).observe(pill);
 })();
+
+// Main buttons (.cv-button): ISPTECH hover — letters swap with a soft blur, the contour glows in #1046B3 / #CF1C43.
+(() => {
+  const buttons = [...document.querySelectorAll(".cv-button")];
+  if (!buttons.length) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  const split = (b) => {
+    let len = 0;
+    for (const n of [...b.childNodes]) {
+      if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+      const t = n.textContent.trim();
+      const sp = document.createElement("span");
+      sp.className = "btn__t";
+      if (!b.getAttribute("aria-label")) sp.setAttribute("aria-label", t);
+      [...t].forEach((ch, k) => {
+        const c = document.createElement("span");
+        c.className = "btn__c";
+        c.setAttribute("aria-hidden", "true");
+        c.textContent = ch === " " ? " " : ch;
+        c.style.setProperty("--k", `${k * 15}ms`);
+        sp.append(c);
+      });
+      len += t.length;
+      n.replaceWith(sp);
+    }
+    if (len) b.style.setProperty("--tb", `${len * 15 + 120}ms`);
+  };
+
+  for (const b of buttons) {
+    split(b);
+    // Language switch rewrites the label as plain text: split it again.
+    new MutationObserver(() => {
+      if ([...b.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) split(b);
+      if (b._glowCanvas && !b.contains(b._glowCanvas)) b.prepend(b._glowCanvas);
+    }).observe(b, { childList: true });
+  }
+
+  if (reduce || !fine) return;
+
+  const play = (b) => {
+    if (b.classList.contains("is-anim")) return;
+    b.classList.add("is-anim");
+    const done = () => {
+      if (!b.getAnimations({ subtree: true }).some((a) => a.playState === "running")) {
+        b.classList.remove("is-anim");
+        b.removeEventListener("animationend", done);
+      }
+    };
+    b.addEventListener("animationend", done);
+    setTimeout(() => { if (!b.getAnimations({ subtree: true }).length) b.classList.remove("is-anim"); }, 100);
+  };
+
+  const FS = `precision highp float;
+uniform vec2 uRes;uniform float uTime,uK,uSeed,uGain;
+const float PI=3.14159265;
+vec3 pal(float s){s=fract(s);
+  vec3 c0=vec3(.36,.52,.95),c1=vec3(.063,.275,.702),c2=vec3(.42,.16,.52),c3=vec3(.812,.110,.263),c4=vec3(.96,.38,.50);
+  float x=s*5.;
+  if(x<1.)return mix(c0,c1,x);if(x<2.)return mix(c1,c2,x-1.);if(x<3.)return mix(c2,c3,x-2.);if(x<4.)return mix(c3,c4,x-3.);return mix(c4,c0,x-4.);}
+float sdBox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+void main(){
+  vec2 p=gl_FragCoord.xy;vec2 R=uRes;vec2 c=p-R*.5;
+  float r=min(R.x,R.y)*.5;
+  float d=max(0.,-sdBox(c,R*.5,r));
+  float s=atan(c.y*R.x/R.y,c.x)/(2.*PI)+.5;
+  float I=.3+.7*pow(.5+.5*sin((s+uSeed)*2.*PI*2.-uTime*1.3),1.6)*(.8+.2*sin(uTime*.9+s*6.*PI));
+  float g=(exp(-d/uK)*.7+exp(-d/(uK*2.5))*.06)*1.6*I*uGain;
+  vec3 col=pal(s*2.-uTime*.12+uSeed);
+  float a=clamp(g,0.,1.);
+  gl_FragColor=vec4(col*a,a);
+}`;
+  const glc = document.createElement("canvas");
+  const gl = glc.getContext("webgl", { premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true });
+
+  const items = [];
+  buttons.forEach((b, i) => {
+    b.addEventListener("mouseenter", () => play(b));
+    if (!gl) return;
+    const c = document.createElement("canvas");
+    c.className = "btn-glow";
+    c.setAttribute("aria-hidden", "true");
+    b.prepend(c);
+    b._glowCanvas = c;
+    const it = { el: b, c, x: c.getContext("2d"), seed: 0.13 + i * 0.29, gain: 0, tg: 0, drawn: false };
+    b.addEventListener("mouseenter", () => { it.tg = 1; kick(); });
+    b.addEventListener("mouseleave", () => { it.tg = 0; kick(); });
+    items.push(it);
+  });
+  if (!gl || !items.length) return;
+
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const U = {};
+  const un = (n) => U[n] || (U[n] = gl.getUniformLocation(prog, n));
+
+  const draw = (it, t) => {
+    const sc = Math.min(2, window.devicePixelRatio || 1) * 0.75;
+    const W = Math.max(1, Math.round(it.el.offsetWidth * sc));
+    const H = Math.max(1, Math.round(it.el.offsetHeight * sc));
+    if (it.c.width !== W || it.c.height !== H) { it.c.width = W; it.c.height = H; }
+    if (glc.width !== W || glc.height !== H) { glc.width = W; glc.height = H; }
+    gl.viewport(0, 0, W, H);
+    gl.uniform2f(un("uRes"), W, H);
+    gl.uniform1f(un("uTime"), t);
+    gl.uniform1f(un("uK"), 7 * sc);
+    gl.uniform1f(un("uGain"), it.gain);
+    gl.uniform1f(un("uSeed"), it.seed);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    it.x.clearRect(0, 0, W, H);
+    it.x.drawImage(glc, 0, 0);
+    it.drawn = true;
+  };
+
+  let running = false;
+  let last = 0;
+  const loop = (now) => {
+    let active = false;
+    if (now - last >= 33) {
+      last = now;
+      for (const it of items) {
+        it.gain += (it.tg - it.gain) * 0.12;
+        if (it.tg || it.gain > 0.004) { draw(it, now / 1000); active = true; }
+        else if (it.drawn) { it.x.clearRect(0, 0, it.c.width, it.c.height); it.drawn = false; }
+      }
+    } else active = true;
+    if (active && !document.hidden) requestAnimationFrame(loop);
+    else running = false;
+  };
+  function kick() {
+    if (running) return;
+    running = true;
+    requestAnimationFrame(loop);
+  }
+})();

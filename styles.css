@@ -4574,3 +4574,193 @@ h2.cv-label,
   .meta .sound-toggle { width: max-content; height: max-content; }
   .about-head .about-lead { margin-top: 20px; }
 }
+
+/* ===================== Top bar v2: light segmented nav & language (Figma) ===================== */
+:root {
+  --seg-bg: #ebebeb;
+  --seg-divider: rgb(0 0 0 / 6%);
+  --seg-text: rgb(0 0 0 / 64%);
+  --seg-text-muted: rgb(0 0 0 / 56%);
+  --seg-text-active: #1c1c1c;
+}
+
+.topbar { align-items: center; }
+
+.topbar .nav-pill,
+.topbar .language-switch {
+  gap: 0;
+  padding: 0;
+  border-radius: 4px;
+  background: var(--seg-bg);
+  box-shadow: none;
+  transform-origin: center;
+}
+
+.topbar .nav-pill a,
+.topbar .language-option {
+  min-width: 0;
+  min-height: 0;
+  padding: 6px 12px 8px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--seg-text);
+  font-size: 14px;
+  font-weight: var(--font-regular);
+  line-height: 1.1;
+  letter-spacing: -0.14px;
+}
+
+.topbar .nav-pill a + a,
+.topbar .language-option + .language-option {
+  box-shadow: inset 1px 0 0 var(--seg-divider);
+}
+
+.topbar .language-option {
+  font-weight: var(--font-medium, 500);
+  color: var(--seg-text-muted);
+}
+
+.topbar .nav-pill a:is(:hover, .is-hovered, :focus-visible),
+.topbar .language-option:is(:hover, .is-hovered, :focus-visible),
+.topbar .nav-pill a.is-active,
+.topbar .language-option.is-active {
+  background: transparent;
+  color: var(--seg-text-active);
+}
+
+.topbar .nav-pill::before,
+.topbar .nav-pill::after,
+.topbar .language-switch::before,
+.topbar .language-switch::after {
+  display: none;
+}
+
+.topbar .nav-pill a:focus-visible,
+.topbar .language-option:focus-visible {
+  outline: 2px solid rgb(0 0 0 / 30%);
+  outline-offset: -2px;
+}
+
+@media (max-width: 760px) {
+  .topbar .language-option {
+    padding: 6px 12px 8px;
+    font-size: 14px;
+  }
+
+  .topbar .menu-toggle {
+    width: 29px;
+    height: 29px;
+    min-height: 0;
+    flex-basis: 29px;
+    padding: 0;
+    border-radius: 4px;
+    background: var(--seg-bg);
+    box-shadow: none;
+    color: var(--seg-text-active);
+    --icon-size: 16px;
+  }
+
+  .topbar .menu-toggle::after { display: none; }
+
+  .topbar .nav-pill {
+    gap: 0;
+    padding: 0;
+    border-radius: 4px;
+    background: var(--seg-bg);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 6%);
+    clip-path: inset(0 0 100% 0 round 4px);
+  }
+
+  body.is-menu-open .topbar .nav-pill {
+    clip-path: inset(0 0 0 0 round 4px);
+  }
+
+  .topbar .nav-pill a,
+  .topbar .nav-pill a.nav-extra {
+    justify-content: flex-start;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 0;
+    font-size: 16px;
+    color: var(--seg-text);
+  }
+
+  .topbar .nav-pill a + a {
+    box-shadow: inset 0 1px 0 var(--seg-divider);
+  }
+}
+
+/* ===================== Main buttons: ISPTECH-style hover (glow + letter swap) ===================== */
+
+.cv-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: auto;
+  min-height: 0;
+  padding: 10px 20px 12px;
+  border-radius: 999px;
+  background: #1c1c1c;
+  color: #fff;
+  font-size: 14px;
+  font-weight: var(--font-medium);
+  line-height: 1.1;
+  letter-spacing: -0.14px;
+}
+
+:is(.cv-button):not(:disabled):is(:hover, :focus-visible) {
+  color: #fff;
+}
+
+.cv-button > :not(.btn-glow) {
+  position: relative;
+  z-index: 1;
+}
+
+.cv-button .btn-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.cv-button .btn__t { display: inline-flex; }
+.cv-button .btn__c { display: inline-block; white-space: pre; }
+
+.cv-button.is-anim .btn__c {
+  animation: cvbtn-softblur 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--k, 0s) both;
+}
+
+.cv-button.is-anim .ui-icon {
+  animation: cvbtn-arrowblur 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--tb, 0s) both;
+}
+
+@keyframes cvbtn-softblur {
+  0% { opacity: 1; transform: none; filter: blur(0); }
+  33% { opacity: 0; transform: translateY(-6px); filter: blur(6px); }
+  34% { opacity: 0; transform: translateY(6px); filter: blur(6px); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes cvbtn-arrowblur {
+  0% { opacity: 1; translate: 0 0; filter: blur(0); }
+  33% { opacity: 0; translate: 8px 0; filter: blur(6px); }
+  34% { opacity: 0; translate: -8px 0; filter: blur(6px); }
+  100% { opacity: 1; translate: 0 0; filter: blur(0); }
+}
+
+@media (max-width: 760px) {
+  .cv-button {
+    min-height: 0;
+    padding: 10px 20px 12px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-button.is-anim .btn__c,
+  .cv-button.is-anim .ui-icon { animation: none; }
+}
