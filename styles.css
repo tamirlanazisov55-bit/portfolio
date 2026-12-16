@@ -4605,7 +4605,7 @@ h2.cv-label,
   background: transparent;
   color: var(--seg-text);
   font-size: 14px;
-  font-weight: var(--font-regular);
+  font-weight: var(--font-medium);
   line-height: 1.1;
   letter-spacing: -0.14px;
 }
@@ -4681,7 +4681,8 @@ h2.cv-label,
     min-height: 48px;
     padding: 0 16px;
     border-radius: 0;
-    font-size: 16px;
+    font-size: 14px;
+    font-weight: var(--font-medium);
     color: var(--seg-text);
   }
 
@@ -4698,19 +4699,33 @@ h2.cv-label,
   overflow: hidden;
   height: auto;
   min-height: 0;
-  padding: 10px 20px 12px;
-  border-radius: 999px;
-  background: #1c1c1c;
-  color: #fff;
+  padding: 10px 28px 12px;
+  border-radius: 4px;
+  background-color: var(--seg-bg);
+  box-shadow: none;
+  color: var(--seg-text-active);
   font-size: 14px;
   font-weight: var(--font-medium);
   line-height: 1.1;
   letter-spacing: -0.14px;
 }
 
-:is(.cv-button):not(:disabled):is(:hover, :focus-visible) {
+.cv-button {
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+.cv-button:not(:disabled):is(:hover, :focus-visible) {
+  background-color: #1c1c1c;
   color: #fff;
 }
+
+/* Letters switch colour in the middle of their blur swap, as on ISPTECH. */
+.cv-button .btn__c { color: var(--seg-text-active); transition: color 0.45s ease; }
+.cv-button:is(:hover, :focus-visible) .btn__c {
+  color: #fff;
+  transition: color 0s linear calc(var(--k, 0s) + 0.3s);
+}
+.cv-button .ui-icon { transition: color 0.45s ease; }
 
 .cv-button > :not(.btn-glow) {
   position: relative;
@@ -4755,7 +4770,7 @@ h2.cv-label,
 @media (max-width: 760px) {
   .cv-button {
     min-height: 0;
-    padding: 10px 20px 12px;
+    padding: 10px 28px 12px;
     font-size: 14px;
   }
 }
@@ -4763,4 +4778,8 @@ h2.cv-label,
 @media (prefers-reduced-motion: reduce) {
   .cv-button.is-anim .btn__c,
   .cv-button.is-anim .ui-icon { animation: none; }
+}
+
+@media (max-width: 760px) {
+  .case-link { font-size: 14px; }
 }

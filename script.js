@@ -1484,7 +1484,7 @@ if (footerScreen && footerArtifactsLayer) {
   };
 
   const FS = `precision highp float;
-uniform vec2 uRes;uniform float uTime,uK,uSeed,uGain;
+uniform vec2 uRes;uniform float uTime,uK,uSeed,uGain,uR;
 const float PI=3.14159265;
 vec3 pal(float s){s=fract(s);
   vec3 c0=vec3(.36,.52,.95),c1=vec3(.063,.275,.702),c2=vec3(.42,.16,.52),c3=vec3(.812,.110,.263),c4=vec3(.96,.38,.50);
@@ -1493,11 +1493,11 @@ vec3 pal(float s){s=fract(s);
 float sdBox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 void main(){
   vec2 p=gl_FragCoord.xy;vec2 R=uRes;vec2 c=p-R*.5;
-  float r=min(R.x,R.y)*.5;
+  float r=min(uR,min(R.x,R.y)*.5);
   float d=max(0.,-sdBox(c,R*.5,r));
   float s=atan(c.y*R.x/R.y,c.x)/(2.*PI)+.5;
   float I=.3+.7*pow(.5+.5*sin((s+uSeed)*2.*PI*2.-uTime*1.3),1.6)*(.8+.2*sin(uTime*.9+s*6.*PI));
-  float g=(exp(-d/uK)*.7+exp(-d/(uK*2.5))*.06)*1.6*I*uGain;
+  float g=(exp(-d/uK)*.7+exp(-d/(uK*2.5))*.06)*2.6*I*uGain;
   vec3 col=pal(s*2.-uTime*.12+uSeed);
   float a=clamp(g,0.,1.);
   gl_FragColor=vec4(col*a,a);
@@ -1544,7 +1544,8 @@ void main(){
     gl.viewport(0, 0, W, H);
     gl.uniform2f(un("uRes"), W, H);
     gl.uniform1f(un("uTime"), t);
-    gl.uniform1f(un("uK"), 7 * sc);
+    gl.uniform1f(un("uK"), 9 * sc);
+    gl.uniform1f(un("uR"), 4 * sc);
     gl.uniform1f(un("uGain"), it.gain);
     gl.uniform1f(un("uSeed"), it.seed);
     gl.clearColor(0, 0, 0, 0);
