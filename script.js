@@ -1497,7 +1497,7 @@ void main(){
   float d=max(0.,-sdBox(c,R*.5,r));
   float s=atan(c.y*R.x/R.y,c.x)/(2.*PI)+.5;
   float I=.3+.7*pow(.5+.5*sin((s+uSeed)*2.*PI*2.-uTime*1.3),1.6)*(.8+.2*sin(uTime*.9+s*6.*PI));
-  float g=(exp(-d/uK)*.7+exp(-d/(uK*2.5))*.06)*2.6*I*uGain;
+  float g=(exp(-d/uK)*.75+exp(-d/(uK*2.))*.015)*2.8*I*uGain;
   vec3 col=pal(s*2.-uTime*.12+uSeed);
   float a=clamp(g,0.,1.);
   gl_FragColor=vec4(col*a,a);
@@ -1544,7 +1544,7 @@ void main(){
     gl.viewport(0, 0, W, H);
     gl.uniform2f(un("uRes"), W, H);
     gl.uniform1f(un("uTime"), t);
-    gl.uniform1f(un("uK"), 9 * sc);
+    gl.uniform1f(un("uK"), 5.5 * sc);
     gl.uniform1f(un("uR"), 4 * sc);
     gl.uniform1f(un("uGain"), it.gain);
     gl.uniform1f(un("uSeed"), it.seed);

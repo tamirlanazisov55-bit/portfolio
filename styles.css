@@ -4699,7 +4699,7 @@ h2.cv-label,
   overflow: hidden;
   height: auto;
   min-height: 0;
-  padding: 10px 28px 12px;
+  padding: 13px 28px 15px;
   border-radius: 4px;
   background-color: var(--seg-bg);
   box-shadow: none;
@@ -4770,7 +4770,7 @@ h2.cv-label,
 @media (max-width: 760px) {
   .cv-button {
     min-height: 0;
-    padding: 10px 28px 12px;
+    padding: 13px 28px 15px;
     font-size: 14px;
   }
 }
