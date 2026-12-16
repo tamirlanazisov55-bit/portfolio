@@ -1487,7 +1487,7 @@ if (footerScreen && footerArtifactsLayer) {
 uniform vec2 uRes;uniform float uTime,uK,uSeed,uGain,uR;
 const float PI=3.14159265;
 vec3 pal(float s){s=fract(s);
-  vec3 c0=vec3(.36,.52,.95),c1=vec3(.063,.275,.702),c2=vec3(.42,.16,.52),c3=vec3(.812,.110,.263),c4=vec3(.96,.38,.50);
+  vec3 c0=vec3(.22,.50,1.),c1=vec3(.06,.33,1.),c2=vec3(.42,.16,.52),c3=vec3(.812,.110,.263),c4=vec3(.96,.38,.50);
   float x=s*5.;
   if(x<1.)return mix(c0,c1,x);if(x<2.)return mix(c1,c2,x-1.);if(x<3.)return mix(c2,c3,x-2.);if(x<4.)return mix(c3,c4,x-3.);return mix(c4,c0,x-4.);}
 float sdBox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
