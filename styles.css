@@ -4783,3 +4783,14 @@ h2.cv-label,
 @media (max-width: 760px) {
   .case-link { font-size: 14px; }
 }
+
+/* "Смотреть кейс" cursor label: same corners, height and padding as the main buttons; its look stays. */
+.case-cursor {
+  min-height: 0;
+  padding: 13px 28px 15px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: var(--font-medium);
+  line-height: 1.1;
+  letter-spacing: -0.14px;
+}
