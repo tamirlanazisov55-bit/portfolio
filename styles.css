@@ -4711,7 +4711,7 @@ h2.cv-label,
 }
 
 .cv-button {
-  transition: background-color 0.45s ease, color 0.45s ease;
+  transition: background-color 0.45s ease, color 0.2s ease;
 }
 
 .cv-button:not(:disabled):is(:hover, :focus-visible) {
@@ -4719,12 +4719,8 @@ h2.cv-label,
   color: #fff;
 }
 
-/* Letters switch colour in the middle of their blur swap, as on ISPTECH. */
-.cv-button .btn__c { color: var(--seg-text-active); transition: color 0.45s ease; }
-.cv-button:is(:hover, :focus-visible) .btn__c {
-  color: #fff;
-  transition: color 0s linear calc(var(--k, 0s) + 0.3s);
-}
+/* Letters switch colour while they are blurred out (see cvbtn-softblur), as on ISPTECH. */
+.cv-button .btn__c { color: inherit; }
 .cv-button .ui-icon { transition: color 0.45s ease; }
 
 .cv-button > :not(.btn-glow) {
@@ -4754,10 +4750,10 @@ h2.cv-label,
 }
 
 @keyframes cvbtn-softblur {
-  0% { opacity: 1; transform: none; filter: blur(0); }
-  33% { opacity: 0; transform: translateY(-6px); filter: blur(6px); }
-  34% { opacity: 0; transform: translateY(6px); filter: blur(6px); }
-  100% { opacity: 1; transform: none; filter: blur(0); }
+  0% { opacity: 1; transform: none; filter: blur(0); color: var(--seg-text-active); }
+  33% { opacity: 0; transform: translateY(-6px); filter: blur(6px); color: var(--seg-text-active); }
+  34% { opacity: 0; transform: translateY(6px); filter: blur(6px); color: currentColor; }
+  100% { opacity: 1; transform: none; filter: blur(0); color: currentColor; }
 }
 
 @keyframes cvbtn-arrowblur {
