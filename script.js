@@ -1637,7 +1637,7 @@ void main(){
 })();
 
 // Preloader (Figma 3:70): avatar → the icon row with the name → the red logo, which flies into the
-// logo pill in the top-left corner while the site fades in. Whole intro ≤ 3 s, once per session.
+// logo pill in the top-left corner while the site fades in. Once per session.
 (() => {
   const root = document.documentElement;
   if (!root.classList.contains("is-preloading")) return;
@@ -1711,75 +1711,97 @@ void main(){
   ]);
 
   ready.then(() => {
-    const vw = window.innerWidth, vh = window.innerHeight;
+    const vw = window.innerWidth;
     const s = Math.min(1, (vw - 32) / 690);
     stage.style.setProperty("--pl-scale", s.toFixed(4));
-    // The logo follows the name by 17 px; the finished row is centred, and until the logo joins
-    // it the row sits half that extra width to the right (as in the storyboard).
     const nameW = name.getBoundingClientRect().width / s;
     const LOGO_X = NAME_X + nameW + LOGO_GAP;
     const rowLeft = ROW[0].x, rowRight = LOGO_X + LOGO;
     const offset = -(rowLeft + rowRight) / 2;
     stage.style.marginLeft = `${offset * s}px`;
-    const SHIFT = (LOGO_GAP + LOGO) / 2;
-    const cx = vw / 2 + offset * s, cy = vh / 2;
+
+    // The logo starts inside the row, as its last link.
+    wrap.removeChild(logo);
+    Object.assign(logo.style, { position: "absolute", left: `${LOGO_X}px`, top: `${-LOGO / 2}px`, width: `${LOGO}px`, height: `${LOGO}px`, transformOrigin: "50% 50%" });
+    row.append(logo);
 
     const E_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
     const E_IO = "cubic-bezier(0.65, 0, 0.35, 1)";
-    // The first animation of a node holds its start frame ("both"); later ones only take over from their start ("forwards").
     const anim = (node, frames, delay, duration, easing = E_OUT, fill = "both") =>
       node.animate(frames, { delay, duration, easing, fill });
-    const blurIn = (from = "scale(0.4)") => [
-      { opacity: 0, filter: "blur(6px)", transform: from },
+
+    // One chain: every link appears right after the previous one, and the row glides
+    // so that whatever is already visible stays centred.
+    const steps = []; // [time, right edge of the visible row]
+    const IN = 620;
+    const enter = (node, t, from = "translateX(-14px) scale(0.5)") => anim(node, [
+      { opacity: 0, filter: "blur(8px)", transform: from },
       { opacity: 1, filter: "blur(0px)", transform: "none" },
-    ];
+    ], t, IN);
 
-    // 0.00–0.55 s: the avatar appears in the centre, small, then grows.
-    const avatar = items[0];
-    const toCentre = -22 - offset - (ROW[0].x + SHIFT);
-    anim(row, [{ transform: `translateX(${SHIFT}px)` }, { transform: `translateX(${SHIFT}px)` }], 0, 1);
-    anim(avatar, [
-      { opacity: 0, filter: "blur(6px)", transform: `translateX(${toCentre}px) scale(0.2)` },
-      { opacity: 1, filter: "blur(0px)", transform: `translateX(${toCentre}px) scale(0.45)`, offset: 0.45 },
-      { opacity: 1, filter: "blur(0px)", transform: `translateX(${toCentre}px) scale(1)` },
-    ], 0, 560);
-    // 0.50–1.05 s: it slides left while the other icons pop in one by one.
-    anim(avatar, [
-      { transform: `translateX(${toCentre}px)` },
-      { transform: "translateX(0px)" },
-    ], 480, 600, E_IO, "forwards");
-    items.slice(1).forEach((img, i) => anim(img, blurIn("translateX(-10px) scale(0.4)"), 700 + i * 80, 420));
-    // 0.90–1.50 s: the name softly appears letter by letter.
-    letters.forEach((l, i) => anim(l, [
-      { opacity: 0, filter: "blur(6px)", transform: "translateY(6px)" },
-      { opacity: 1, filter: "blur(0px)", transform: "none" },
-    ], 920 + i * 16, 420));
+    enter(items[0], 0, "scale(0.3)");
+    steps.push([0, ROW[0].x + ROW[0].w]);
+    let t = 420;
+    items.slice(1).forEach((img, i) => {
+      enter(img, t);
+      steps.push([t, ROW[i + 1].x + ROW[i + 1].w]);
+      t += 240;
+    });
+    t += 40;
+    letters.forEach((l, i) => {
+      anim(l, [
+        { opacity: 0, filter: "blur(6px)", transform: "translate(-6px, 4px)" },
+        { opacity: 1, filter: "blur(0px)", transform: "none" },
+      ], t, 520);
+      if (i % 3 === 0 || i === letters.length - 1) steps.push([t, NAME_X + l.offsetLeft + l.offsetWidth]);
+      t += 34;
+    });
+    t += 160;
+    enter(logo, t, "translateX(-14px) scale(0.4)");
+    steps.push([t, rowRight]);
+    const LOGO_IN = t;
 
-    // 1.45–1.85 s: the row recentres and the logo joins at the right.
-    anim(row, [{ transform: `translateX(${SHIFT}px)` }, { transform: "translateX(0px)" }], 1450, 420, E_IO, "forwards");
-    const logoAt = (x, y, size) => `translate(${x}px, ${y}px) scale(${size / LOGO})`;
-    Object.assign(logo.style, { width: `${LOGO}px`, height: `${LOGO}px` });
-    const rowLogo = logoAt(cx + LOGO_X * s, cy - (LOGO / 2) * s, LOGO * s);
-    const midLogo = logoAt(vw / 2 - (LOGO / 2) * s, cy - (LOGO / 2) * s, LOGO * s);
-    anim(logo, [
-      { opacity: 0, filter: "blur(6px)", transform: `${rowLogo} scale(0.4)` },
-      { opacity: 1, filter: "blur(0px)", transform: rowLogo },
-    ], 1500, 420);
+    // Row glide: a critically damped follow of the centring target, baked into keyframes.
+    const target = (ms) => { let r = steps[0][1]; for (const [st, v] of steps) if (ms >= st) r = v; return -(offset + (rowLeft + r) / 2); };
+    const GLIDE = LOGO_IN + 900;
+    const w = 7.5, dt = 1 / 120;
+    let x = target(0), v = 0;
+    const frames = [];
+    for (let ms = 0, k = 0; ms <= GLIDE; ms += dt * 1000, k++) {
+      if (k % 4 === 0) frames.push({ transform: `translateX(${x.toFixed(2)}px)`, offset: ms / GLIDE });
+      v += (w * w * (target(ms) - x) - 2 * w * v) * dt;
+      x += v * dt;
+    }
+    frames.push({ transform: "translateX(0px)", offset: 1 });
+    frames.forEach((f, i) => { if (i && f.offset <= frames[i - 1].offset) f.offset = Math.min(1, frames[i - 1].offset + 1e-6); });
+    frames[frames.length - 1].offset = 1;
+    anim(row, frames, 0, GLIDE, "linear");
 
-    // 1.85–2.30 s: icons and name dissolve left to right, the logo moves to the centre.
-    const fadeOut = [{ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)" }];
-    [...items, name].forEach((n, i) => anim(n, fadeOut, 1850 + i * 45, 320, "ease-in", "forwards"));
-    anim(logo, [{ transform: rowLogo }, { transform: midLogo }], 2050, 420, E_IO, "forwards");
+    // Everything but the logo dissolves left to right.
+    const OUT = GLIDE - 100;
+    const fadeOut = [{ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)" }];
+    [...items, name].forEach((n, i) => anim(n, fadeOut, OUT + i * 60, 420, "ease-in", "forwards"));
 
-    // 2.40–3.00 s: the logo flies into the pill in the corner, the site fades in under it.
-    const r = pill.getBoundingClientRect();
-    const end = logoAt(r.left, r.top, r.width);
-    anim(logo, [{ transform: midLogo }, { transform: end }], 2420, 520, E_IO, "forwards");
-    anim(bg, [{ opacity: 1 }, { opacity: 0 }], 2520, 420, "ease-out", "forwards");
-    // The real pill stays hidden until the flying logo lands on it, then they cross-fade.
-    anim(pill, [{ opacity: 0 }, { opacity: 1 }], 2820, 200, "ease-out");
-    const last = anim(logo, [{ opacity: 1 }, { opacity: 0 }], 2860, 160, "ease-out", "forwards");
-    const done = () => { wrap.remove(); pill.getAnimations().forEach((a) => a.cancel()); finish(); };
-    last.finished.then(done, done);
+    // Then only the logo travels into the pill, and the site appears under it.
+    const FLY = OUT + 5 * 60 + 380;
+    const FLY_D = 760;
+    setTimeout(() => {
+      const a = logo.getBoundingClientRect();
+      logo.getAnimations().forEach((x) => x.cancel());
+      Object.assign(logo.style, { position: "", left: "", top: "", transformOrigin: "", opacity: 1, transform: `translate(${a.left}px, ${a.top}px) scale(${a.width / LOGO})` });
+      wrap.append(logo);
+      const r = pill.getBoundingClientRect();
+      anim(logo, [
+        { transform: `translate(${a.left}px, ${a.top}px) scale(${a.width / LOGO})` },
+        { transform: `translate(${r.left}px, ${r.top}px) scale(${r.width / LOGO})` },
+      ], 0, FLY_D, E_IO);
+      anim(bg, [{ opacity: 1 }, { opacity: 0 }], 160, FLY_D - 160, "ease-out", "forwards");
+      anim(pill, [{ opacity: 0 }, { opacity: 1 }], FLY_D - 80, 220, "ease-out");
+      const last = anim(logo, [{ opacity: 1 }, { opacity: 0 }], FLY_D - 40, 200, "ease-out", "forwards");
+      const done = () => { wrap.remove(); pill.getAnimations().forEach((x) => x.cancel()); finish(); };
+      last.finished.then(done, done);
+    }, FLY);
+    // Keep the real pill hidden while the logo is on its way.
+    anim(pill, [{ opacity: 0 }, { opacity: 0 }], 0, FLY + FLY_D - 80, "linear");
   });
 })();
