@@ -1507,7 +1507,7 @@ void main(){
   float ds=abs(fract(s-sm+.5)-.5);
   float y=p.y/R.y;
   float t=uTime+uSeed;
-  float w=fbm(vec2(s*4.+t*1.3,t*.7))*.55;
+  float w=fbm(vec2(s*4.+t*.8,t*.45))*.55;
   float v=s*2.+t+w+y*.3;
   v+=uHover*.14*exp(-ds*ds*45.);
   float r=uClick*.55;
@@ -1611,7 +1611,7 @@ void main(){
       it.mx += (it.tmx - it.mx) * km;
       it.my += (it.tmy - it.my) * km;
       // Phase accumulates, so a faster flow on hover never jumps the pattern.
-      it.phase += dt * (0.06 + 0.045 * it.hover);
+      it.phase += dt * (0.022 + 0.012 * it.hover);
       if (it.click < 5) it.click += dt * 0.6;
       if (it.vis && it.el.offsetParent !== null) { draw(it, it.phase); any = true; }
     }
