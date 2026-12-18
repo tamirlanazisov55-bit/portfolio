@@ -1430,16 +1430,18 @@ if (footerScreen && footerArtifactsLayer) {
   if ("ResizeObserver" in window) new ResizeObserver(sync).observe(pill);
 })();
 
-// Main buttons (.cv-button): ISPTECH hover — letters swap with a soft blur, the contour glows in #1046B3 / #CF1C43.
+// Accent button (.cv-button): dark pill inside a liquid-metal ring (Figma 2:69).
+// The ring is a WebGL "metallic paint" that flows slowly; on hover it speeds up, follows the cursor
+// with a bright hotspot and ripples on click. Letters swap with a soft blur on hover.
 (() => {
   const buttons = [...document.querySelectorAll(".cv-button")];
   if (!buttons.length) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-  const split = (b) => {
+  const splitText = (core, b) => {
     let len = 0;
-    for (const n of [...b.childNodes]) {
+    for (const n of [...core.childNodes]) {
       if (n.nodeType !== 3 || !n.textContent.trim()) continue;
       const t = n.textContent.trim();
       const sp = document.createElement("span");
@@ -1449,7 +1451,7 @@ if (footerScreen && footerArtifactsLayer) {
         const c = document.createElement("span");
         c.className = "btn__c";
         c.setAttribute("aria-hidden", "true");
-        c.textContent = ch === " " ? " " : ch;
+        c.textContent = ch === " " ? "\u00a0" : ch;
         c.style.setProperty("--k", `${k * 15}ms`);
         sp.append(c);
       });
@@ -1459,19 +1461,25 @@ if (footerScreen && footerArtifactsLayer) {
     if (len) b.style.setProperty("--tb", `${len * 15 + 120}ms`);
   };
 
-  for (const b of buttons) {
-    split(b);
-    // Language switch rewrites the label as plain text: split it again.
-    new MutationObserver(() => {
-      if ([...b.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) split(b);
-      if (b._glowCanvas && !b.contains(b._glowCanvas)) b.prepend(b._glowCanvas);
-    }).observe(b, { childList: true });
-  }
-
-  if (reduce || !fine) return;
+  // Wrap the label into the dark core; runs again when the language switch rewrites the button text.
+  const build = (b) => {
+    const loose = [...b.childNodes].filter((n) => n !== b._chrome && n !== b._core && !(n.nodeType === 3 && !n.textContent.trim()));
+    if (!loose.length && b._core && b.contains(b._core)) return;
+    if (!b._core) {
+      b._core = document.createElement("span");
+      b._core.className = "cv-button__core";
+    }
+    if (loose.length) {
+      b._core.replaceChildren(...loose);
+    }
+    for (const n of [...b.childNodes]) if (n.nodeType === 3) n.remove();
+    if (!b.contains(b._core)) b.append(b._core);
+    if (b._chrome && b.firstChild !== b._chrome) b.prepend(b._chrome);
+    splitText(b._core, b);
+  };
 
   const play = (b) => {
-    if (b.classList.contains("is-anim")) return;
+    if (reduce || b.classList.contains("is-anim")) return;
     b.classList.add("is-anim");
     const done = () => {
       if (!b.getAnimations({ subtree: true }).some((a) => a.playState === "running")) {
@@ -1484,39 +1492,67 @@ if (footerScreen && footerArtifactsLayer) {
   };
 
   const FS = `precision highp float;
-uniform vec2 uRes;uniform float uTime,uK,uSeed,uGain,uR;
-const float PI=3.14159265;
-vec3 pal(float s){s=fract(s);
-  vec3 c0=vec3(.22,.50,1.),c1=vec3(.06,.33,1.),c2=vec3(.42,.16,.52),c3=vec3(.812,.110,.263),c4=vec3(.96,.38,.50);
-  float x=s*5.;
-  if(x<1.)return mix(c0,c1,x);if(x<2.)return mix(c1,c2,x-1.);if(x<3.)return mix(c2,c3,x-2.);if(x<4.)return mix(c3,c4,x-3.);return mix(c4,c0,x-4.);}
-float sdBox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+uniform vec2 uRes,uMouse;uniform float uTime,uHover,uClick,uSeed;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
+  return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}
+float fbm(vec2 p){return n(p)*.6+n(p*2.1+3.1)*.3+n(p*4.3+7.7)*.1;}
+const float TAU=6.2831853;
 void main(){
-  vec2 p=gl_FragCoord.xy;vec2 R=uRes;vec2 c=p-R*.5;
-  float r=min(uR,min(R.x,R.y)*.5);
-  float d=max(0.,-sdBox(c,R*.5,r));
-  float s=atan(c.y*R.x/R.y,c.x)/(2.*PI)+.5;
-  float I=.3+.7*pow(.5+.5*sin((s+uSeed)*2.*PI*2.-uTime*1.3),1.6)*(.8+.2*sin(uTime*.9+s*6.*PI));
-  float g=(exp(-d/uK)*.75+exp(-d/(uK*2.))*.015)*2.8*I*uGain;
-  vec3 col=pal(s*2.-uTime*.12+uSeed);
-  float a=clamp(g,0.,1.);
-  gl_FragColor=vec4(col*a,a);
+  vec2 p=gl_FragCoord.xy;vec2 R=uRes;
+  vec2 c=p-R*.5;
+  float s=atan(c.y*R.x/R.y,c.x)/TAU+.5;
+  vec2 cm=uMouse-R*.5;
+  float sm=atan(cm.y*R.x/R.y,cm.x)/TAU+.5;
+  float ds=abs(fract(s-sm+.5)-.5);
+  float y=p.y/R.y;
+  float t=uTime*(.06+.22*uHover)+uSeed;
+  float w=fbm(vec2(s*4.+t*1.3,t*.7))*.55;
+  float v=s*2.+t+w+y*.3;
+  v+=uHover*.18*exp(-ds*ds*60.);
+  float r=uClick*.55;
+  v+=.12*sin((ds-r)*70.)*exp(-uClick*2.2)*exp(-abs(ds-r)*14.);
+  float b=smoothstep(.0,1.,.5+.5*cos(TAU*v));
+  vec3 col=mix(vec3(.20,.21,.23),vec3(.93,.94,.95),b);
+  col+=.55*pow(.5+.5*cos(TAU*(v*2.+.27)),22.);
+  col*=.78+.32*y;
+  col+=.045*vec3(cos(TAU*v),cos(TAU*v+2.1),cos(TAU*v+4.2));
+  col+=uHover*.45*exp(-ds*ds*180.)*(.6+.4*y);
+  gl_FragColor=vec4(clamp(col,0.,1.),1.);
 }`;
   const glc = document.createElement("canvas");
-  const gl = glc.getContext("webgl", { premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true });
+  const gl = glc.getContext("webgl", { premultipliedAlpha: false, antialias: false, preserveDrawingBuffer: true });
 
   const items = [];
   buttons.forEach((b, i) => {
-    b.addEventListener("mouseenter", () => play(b));
+    if (gl) {
+      const c = document.createElement("canvas");
+      c.className = "btn-chrome";
+      c.setAttribute("aria-hidden", "true");
+      b._chrome = c;
+      b.prepend(c);
+    }
+    build(b);
+    new MutationObserver(() => build(b)).observe(b, { childList: true });
+    if (fine) b.addEventListener("mouseenter", () => play(b));
     if (!gl) return;
-    const c = document.createElement("canvas");
-    c.className = "btn-glow";
-    c.setAttribute("aria-hidden", "true");
-    b.prepend(c);
-    b._glowCanvas = c;
-    const it = { el: b, c, x: c.getContext("2d"), seed: 0.13 + i * 0.29, gain: 0, tg: 0, drawn: false };
-    b.addEventListener("mouseenter", () => { it.tg = 1; kick(); });
-    b.addEventListener("mouseleave", () => { it.tg = 0; kick(); });
+    const it = { el: b, c: b._chrome, x: b._chrome.getContext("2d"), seed: i * 3.1, hover: 0, th: 0,
+      mx: 0.5, my: 0.5, tmx: 0.5, tmy: 0.5, click: 99, vis: true };
+    b.addEventListener("pointerenter", () => { it.th = 1; kick(); });
+    b.addEventListener("pointerleave", () => { it.th = 0; it.tmx = 0.5; it.tmy = 0.5; kick(); });
+    b.addEventListener("pointermove", (e) => {
+      const r = b.getBoundingClientRect();
+      it.tmx = (e.clientX - r.left) / r.width;
+      it.tmy = (e.clientY - r.top) / r.height;
+      b.style.setProperty("--mx", `${(it.tmx * 100).toFixed(1)}%`);
+    });
+    b.addEventListener("pointerdown", (e) => {
+      const r = b.getBoundingClientRect();
+      it.mx = it.tmx = (e.clientX - r.left) / r.width;
+      it.my = it.tmy = (e.clientY - r.top) / r.height;
+      it.click = 0;
+      kick();
+    });
     items.push(it);
   });
   if (!gl || !items.length) return;
@@ -1533,47 +1569,61 @@ void main(){
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  const un = (n) => U[n] || (U[n] = gl.getUniformLocation(prog, n));
+  const un = (k) => U[k] || (U[k] = gl.getUniformLocation(prog, k));
 
   const draw = (it, t) => {
-    const sc = Math.min(2, window.devicePixelRatio || 1) * 0.75;
+    const sc = Math.min(2, window.devicePixelRatio || 1);
     const W = Math.max(1, Math.round(it.el.offsetWidth * sc));
     const H = Math.max(1, Math.round(it.el.offsetHeight * sc));
     if (it.c.width !== W || it.c.height !== H) { it.c.width = W; it.c.height = H; }
     if (glc.width !== W || glc.height !== H) { glc.width = W; glc.height = H; }
     gl.viewport(0, 0, W, H);
     gl.uniform2f(un("uRes"), W, H);
+    gl.uniform2f(un("uMouse"), it.mx * W, (1 - it.my) * H);
     gl.uniform1f(un("uTime"), t);
-    gl.uniform1f(un("uK"), 5.5 * sc);
-    gl.uniform1f(un("uR"), 4 * sc);
-    gl.uniform1f(un("uGain"), it.gain);
+    gl.uniform1f(un("uHover"), it.hover);
+    gl.uniform1f(un("uClick"), it.click);
     gl.uniform1f(un("uSeed"), it.seed);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     it.x.clearRect(0, 0, W, H);
     it.x.drawImage(glc, 0, 0);
-    it.drawn = true;
   };
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      const it = items.find((x) => x.el === e.target);
+      if (it) { it.vis = e.isIntersecting; if (it.vis) kick(); }
+    }), { rootMargin: "100px 0px" });
+    items.forEach((it) => io.observe(it.el));
+  }
 
   let running = false;
   let last = 0;
+  let prev = performance.now();
   const loop = (now) => {
-    let active = false;
+    const dt = Math.min(0.1, (now - prev) / 1000);
+    prev = now;
+    let any = false;
     if (now - last >= 33) {
       last = now;
       for (const it of items) {
-        it.gain += (it.tg - it.gain) * 0.12;
-        if (it.tg || it.gain > 0.004) { draw(it, now / 1000); active = true; }
-        else if (it.drawn) { it.x.clearRect(0, 0, it.c.width, it.c.height); it.drawn = false; }
+        it.hover += (it.th - it.hover) * 0.14;
+        it.mx += (it.tmx - it.mx) * 0.18;
+        it.my += (it.tmy - it.my) * 0.18;
+        if (it.click < 5) it.click += 0.033;
+        if (it.vis && it.el.offsetParent !== null) { draw(it, now / 1000); any = true; }
       }
-    } else active = true;
-    if (active && !document.hidden) requestAnimationFrame(loop);
+    } else any = true;
+    if (reduce) { running = false; return; }
+    if (any && !document.hidden) requestAnimationFrame(loop);
     else running = false;
   };
   function kick() {
     if (running) return;
     running = true;
+    prev = performance.now();
     requestAnimationFrame(loop);
   }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
+  kick();
 })();

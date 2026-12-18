@@ -4691,52 +4691,78 @@ h2.cv-label,
   }
 }
 
-/* ===================== Main buttons: ISPTECH-style hover (glow + letter swap) ===================== */
-
+/* ===================== Accent button: dark pill in a liquid-metal ring (Figma 2:69) ===================== */
 .cv-button {
+  --chrome-ring: 3px;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  display: inline-flex;
+  align-items: stretch;
+  justify-content: center;
   height: auto;
   min-height: 0;
-  padding: 13px 28px 15px;
-  border-radius: 4px;
-  background-color: var(--seg-bg);
-  box-shadow: none;
-  color: var(--seg-text-active);
+  padding: var(--chrome-ring);
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f1f1f1, #cfcfcf);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
+  color: #fff;
   font-size: 14px;
   font-weight: var(--font-medium);
   line-height: 1.1;
   letter-spacing: -0.14px;
-}
-
-.cv-button {
-  transition: background-color 0.45s ease, color 0.2s ease;
+  text-decoration: none;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .cv-button:not(:disabled):is(:hover, :focus-visible) {
-  background-color: #1c1c1c;
   color: #fff;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 14%);
 }
 
-/* Letters switch colour while they are blurred out (see cvbtn-softblur), as on ISPTECH. */
-.cv-button .btn__c { color: inherit; }
-.cv-button .ui-icon { transition: color 0.45s ease; }
-
-.cv-button > :not(.btn-glow) {
-  position: relative;
-  z-index: 1;
+.cv-button:not(:disabled):active {
+  transform: scale(0.97);
 }
 
-.cv-button .btn-glow {
+.cv-button .btn-chrome {
   position: absolute;
   inset: 0;
   z-index: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  mix-blend-mode: screen;
 }
+
+.cv-button .cv-button__core {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 17px 32px 19px;
+  border: 1px solid #000;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #000 0%, #2f2f2f 100%);
+  color: #fff;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 49%);
+  white-space: nowrap;
+}
+
+.cv-button .cv-button__core::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 140% at var(--mx, 50%) -20%, rgb(255 255 255 / 14%), rgb(255 255 255 / 0%) 55%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.cv-button:is(:hover, :focus-visible) .cv-button__core::after { opacity: 1; }
 
 .cv-button .btn__t { display: inline-flex; }
 .cv-button .btn__c { display: inline-block; white-space: pre; }
@@ -4745,35 +4771,25 @@ h2.cv-label,
   animation: cvbtn-softblur 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--k, 0s) both;
 }
 
-.cv-button.is-anim .ui-icon {
-  animation: cvbtn-arrowblur 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--tb, 0s) both;
-}
-
 @keyframes cvbtn-softblur {
-  0% { opacity: 1; transform: none; filter: blur(0); color: var(--seg-text-active); }
-  33% { opacity: 0; transform: translateY(-6px); filter: blur(6px); color: var(--seg-text-active); }
-  34% { opacity: 0; transform: translateY(6px); filter: blur(6px); color: currentColor; }
-  100% { opacity: 1; transform: none; filter: blur(0); color: currentColor; }
+  0% { opacity: 1; transform: none; filter: blur(0); }
+  33% { opacity: 0; transform: translateY(-6px); filter: blur(6px); }
+  34% { opacity: 0; transform: translateY(6px); filter: blur(6px); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
 }
 
-@keyframes cvbtn-arrowblur {
-  0% { opacity: 1; translate: 0 0; filter: blur(0); }
-  33% { opacity: 0; translate: 8px 0; filter: blur(6px); }
-  34% { opacity: 0; translate: -8px 0; filter: blur(6px); }
-  100% { opacity: 1; translate: 0 0; filter: blur(0); }
+.cv-button:focus-visible {
+  outline: 2px solid #1c1c1c;
+  outline-offset: 3px;
 }
 
 @media (max-width: 760px) {
-  .cv-button {
-    min-height: 0;
-    padding: 13px 28px 15px;
-    font-size: 14px;
-  }
+  .cv-button { min-height: 0; padding: var(--chrome-ring); font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cv-button.is-anim .btn__c,
-  .cv-button.is-anim .ui-icon { animation: none; }
+  .cv-button.is-anim .btn__c { animation: none; }
+  .cv-button { transition: none; }
 }
 
 @media (max-width: 760px) {
@@ -4791,31 +4807,3 @@ h2.cv-label,
   letter-spacing: -0.14px;
 }
 
-/* Liquid glass on hover (ISPTECH .glass-btn): translucent dark fill, backdrop blur, light inner edges. */
-.cv-button:not(:disabled):is(:hover, :focus-visible) {
-  background-color: rgb(14 14 14 / 90%);
-  background-image: radial-gradient(50% 50% at 50% 50%, rgb(0 0 0 / 0%) 10.1%, rgb(255 255 255 / 6%) 100%);
-  -webkit-backdrop-filter: blur(15.5px) saturate(1.3);
-  backdrop-filter: blur(15.5px) saturate(1.3);
-}
-
-.cv-button::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  box-shadow:
-    inset 1px 1px 0 rgb(255 255 255 / 30%),
-    inset -1px -1px 0 rgb(255 255 255 / 8%),
-    inset 0 0 14px rgb(255 255 255 / 6%),
-    inset 1px 0 0 rgb(80 130 255 / 12%),
-    inset -1px 0 0 rgb(255 120 150 / 10%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.45s ease;
-}
-
-.cv-button:is(:hover, :focus-visible)::after {
-  opacity: 1;
-}
