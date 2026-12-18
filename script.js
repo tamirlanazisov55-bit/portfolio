@@ -1534,7 +1534,6 @@ void main(){
     }
     build(b);
     new MutationObserver(() => build(b)).observe(b, { childList: true });
-    if (fine) b.addEventListener("mouseenter", () => play(b));
     if (!gl) return;
     const it = { el: b, c: b._chrome, x: b._chrome.getContext("2d"), seed: i * 3.1, hover: 0, th: 0,
       ang: 0.25, tang: 0.25, click: 99, vis: true, phase: 0 };
