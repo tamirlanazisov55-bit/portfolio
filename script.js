@@ -1492,7 +1492,7 @@ if (footerScreen && footerArtifactsLayer) {
   };
 
   const FS = `precision highp float;
-uniform vec2 uRes,uMouse;uniform float uTime,uHover,uClick,uSeed;
+uniform vec2 uRes;uniform float uTime,uHover,uClick,uSeed,uAng;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}
@@ -1502,8 +1502,7 @@ void main(){
   vec2 p=gl_FragCoord.xy;vec2 R=uRes;
   vec2 c=p-R*.5;
   float s=atan(c.y*R.x/R.y,c.x)/TAU+.5;
-  vec2 cm=uMouse-R*.5;
-  float sm=atan(cm.y*R.x/R.y,cm.x)/TAU+.5;
+  float sm=uAng;
   float ds=abs(fract(s-sm+.5)-.5);
   float y=p.y/R.y;
   float t=uTime+uSeed;
@@ -1537,19 +1536,23 @@ void main(){
     if (fine) b.addEventListener("mouseenter", () => play(b));
     if (!gl) return;
     const it = { el: b, c: b._chrome, x: b._chrome.getContext("2d"), seed: i * 3.1, hover: 0, th: 0,
-      mx: 0.5, my: 0.5, tmx: 0.5, tmy: 0.5, click: 99, vis: true, phase: 0 };
+      ang: 0.25, tang: 0.25, click: 99, vis: true, phase: 0 };
     b.addEventListener("pointerenter", () => { it.th = 1; kick(); });
-    b.addEventListener("pointerleave", () => { it.th = 0; it.tmx = 0.5; it.tmy = 0.5; kick(); });
-    b.addEventListener("pointermove", (e) => {
+    // The hotspot follows the cursor as an angle around the ring; it keeps its place when the cursor
+    // leaves, and ignores the very centre, where the angle would swing.
+    const aim = (e) => {
       const r = b.getBoundingClientRect();
-      it.tmx = (e.clientX - r.left) / r.width;
-      it.tmy = (e.clientY - r.top) / r.height;
-      b.style.setProperty("--mx", `${(it.tmx * 100).toFixed(1)}%`);
-    });
+      const dx = e.clientX - r.left - r.width / 2;
+      const dy = r.top + r.height / 2 - e.clientY;
+      b.style.setProperty("--mx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+      if (Math.hypot(dx, dy * (r.width / r.height)) < 8) return;
+      it.tang = Math.atan2(dy * (r.width / r.height), dx) / (Math.PI * 2) + 0.5;
+    };
+    b.addEventListener("pointerleave", () => { it.th = 0; kick(); });
+    b.addEventListener("pointermove", aim);
     b.addEventListener("pointerdown", (e) => {
-      const r = b.getBoundingClientRect();
-      it.mx = it.tmx = (e.clientX - r.left) / r.width;
-      it.my = it.tmy = (e.clientY - r.top) / r.height;
+      aim(e);
+      it.ang = it.tang;
       it.click = 0;
       kick();
     });
@@ -1579,7 +1582,7 @@ void main(){
     if (glc.width !== W || glc.height !== H) { glc.width = W; glc.height = H; }
     gl.viewport(0, 0, W, H);
     gl.uniform2f(un("uRes"), W, H);
-    gl.uniform2f(un("uMouse"), it.mx * W, (1 - it.my) * H);
+    gl.uniform1f(un("uAng"), it.ang);
     gl.uniform1f(un("uTime"), t);
     gl.uniform1f(un("uHover"), it.hover);
     gl.uniform1f(un("uClick"), it.click);
@@ -1608,8 +1611,8 @@ void main(){
     const km = 1 - Math.exp(-dt / 0.55);
     for (const it of items) {
       it.hover += (it.th - it.hover) * kh;
-      it.mx += (it.tmx - it.mx) * km;
-      it.my += (it.tmy - it.my) * km;
+      const da = ((it.tang - it.ang + 1.5) % 1) - 0.5;
+      it.ang = (it.ang + da * km + 1) % 1;
       // Phase accumulates, so a faster flow on hover never jumps the pattern.
       it.phase += dt * (0.022 + 0.012 * it.hover);
       if (it.click < 5) it.click += dt * 0.6;
