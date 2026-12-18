@@ -1615,7 +1615,7 @@ void main(){
       const da = ((it.tang - it.ang + 1.5) % 1) - 0.5;
       it.ang = (it.ang + da * km + 1) % 1;
       // Phase accumulates, so a faster flow on hover never jumps the pattern.
-      if (!reduce) it.phase += dt * (0.022 + 0.018 * it.hover);
+      if (!reduce) it.phase += dt * (0.022 + 0.075 * it.hover);
       if (it.click < 5) it.click += dt * 0.6;
       const settling = Math.abs(it.th - it.hover) > 0.002 || Math.abs(((it.tang - it.ang + 1.5) % 1) - 0.5) > 0.001 || it.click < 1.5;
       if (it.vis && it.el.offsetParent !== null) {
