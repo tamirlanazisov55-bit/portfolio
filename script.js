@@ -1636,7 +1636,7 @@ void main(){
   kick();
 })();
 
-// Preloader (Figma 3:70): avatar → the icon row with the name → the red logo, which flies into the
+// Preloader (Figma 3:70): avatar → the icon row → the red logo, which flies into the
 // logo pill in the top-left corner while the site fades in. Once per session.
 (() => {
   const root = document.documentElement;
@@ -1657,9 +1657,8 @@ void main(){
     { src: "avatar-orbit-04.webp", x: -162, w: 50, h: 50 },
     { src: "avatar-orbit-05.webp", x: -101, w: 50, h: 39 },
   ];
-  const NAME_X = -34;
   const LOGO = 50;
-  const LOGO_GAP = 17;
+  const LOGO_GAP = 10;
 
   const el = (tag, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; return n; };
   const wrap = el("div", "preloader");
@@ -1679,17 +1678,6 @@ void main(){
     return img;
   });
 
-  const nameText = document.documentElement.lang === "en" ? "Tamirlan Azisov" : "Азисов Тамирлан";
-  const name = el("div", "preloader-name");
-  name.style.left = `${NAME_X}px`;
-  const letters = [...nameText].map((ch) => {
-    const s = el("span");
-    s.textContent = ch;
-    s.style.opacity = 0;
-    name.append(s);
-    return s;
-  });
-  row.append(name);
 
   const logo = el("div", "preloader-logo");
   const lbg = el("img", "pl-logo-bg"); lbg.src = base + "logotype-hover-bg.png"; lbg.alt = "";
@@ -1705,7 +1693,6 @@ void main(){
   const ready = Promise.race([
     Promise.all([
       ...imgs.map((i) => (i.decode ? i.decode().catch(() => {}) : null)),
-      document.fonts ? document.fonts.load(`400 30px ${getComputedStyle(name).fontFamily}`, nameText).catch(() => {}) : null,
     ]),
     new Promise((r) => setTimeout(r, 700)),
   ]);
@@ -1714,8 +1701,8 @@ void main(){
     const vw = window.innerWidth;
     const s = Math.min(1, (vw - 32) / 690);
     stage.style.setProperty("--pl-scale", s.toFixed(4));
-    const nameW = name.getBoundingClientRect().width / s;
-    const LOGO_X = NAME_X + nameW + LOGO_GAP;
+    const last = ROW[ROW.length - 1];
+    const LOGO_X = last.x + last.w + LOGO_GAP;
     const rowLeft = ROW[0].x, rowRight = LOGO_X + LOGO;
     const offset = -(rowLeft + rowRight) / 2;
     stage.style.marginLeft = `${offset * s}px`;
@@ -1748,16 +1735,7 @@ void main(){
       steps.push([t, ROW[i].x + ROW[i].w]);
       t += 95;
     });
-    t += 230;
-    letters.forEach((l, i) => {
-      anim(l, [
-        { opacity: 0, filter: "blur(6px)", transform: "translate(-6px, 4px)" },
-        { opacity: 1, filter: "blur(0px)", transform: "none" },
-      ], t, 520);
-      if (i % 3 === 0 || i === letters.length - 1) steps.push([t, NAME_X + l.offsetLeft + l.offsetWidth]);
-      t += 34;
-    });
-    t += 160;
+    t += 20;
     dock(logo, t, 1.3);
     steps.push([t, rowRight]);
     const LOGO_IN = t;
@@ -1781,7 +1759,7 @@ void main(){
     // Everything but the logo dissolves left to right.
     const OUT = GLIDE - 100;
     const fadeOut = [{ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)" }];
-    [...items, name].forEach((n, i) => anim(n, fadeOut, OUT + i * 60, 420, "ease-in", "forwards"));
+    items.forEach((n, i) => anim(n, fadeOut, OUT + i * 60, 420, "ease-in", "forwards"));
 
     // Then only the logo travels into the pill, and the site appears under it.
     const FLY = OUT + 5 * 60 + 380;
