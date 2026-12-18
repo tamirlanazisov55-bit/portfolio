@@ -1478,17 +1478,18 @@ if (footerScreen && footerArtifactsLayer) {
     splitText(b._core, b);
   };
 
+  // The letter swap always runs to its end, then the button is ready again. The end is timed from the
+  // label length (0.9 s + 15 ms per letter), so hover transitions on the button can never keep it "busy".
   const play = (b) => {
-    if (reduce || b.classList.contains("is-anim")) return;
+    if (reduce || b._animTimer) return;
+    b.classList.remove("is-anim");
+    void b.offsetWidth;
     b.classList.add("is-anim");
-    const done = () => {
-      if (!b.getAnimations({ subtree: true }).some((a) => a.playState === "running")) {
-        b.classList.remove("is-anim");
-        b.removeEventListener("animationend", done);
-      }
-    };
-    b.addEventListener("animationend", done);
-    setTimeout(() => { if (!b.getAnimations({ subtree: true }).length) b.classList.remove("is-anim"); }, 100);
+    const letters = b.querySelectorAll(".btn__c").length;
+    b._animTimer = setTimeout(() => {
+      b.classList.remove("is-anim");
+      b._animTimer = 0;
+    }, 900 + letters * 15 + 60);
   };
 
   const FS = `precision highp float;
