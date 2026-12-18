@@ -84,3 +84,15 @@
   // Ставим до первой отрисовки, чтобы не мигало «неправильным» размером
   apply();
 })();
+
+// Preloader: once per browser session the page starts covered in white, and script.js plays the
+// intro (avatar → icon row → name → logo flying to the top-left corner). If anything fails, the
+// cover lifts by itself after 5 s.
+(() => {
+  try {
+    if (sessionStorage.getItem("preloader-done")) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.documentElement.classList.add("is-preloading");
+    setTimeout(() => document.documentElement.classList.remove("is-preloading"), 5000);
+  } catch (error) { /* storage blocked: skip the intro */ }
+})();

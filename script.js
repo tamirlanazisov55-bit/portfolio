@@ -1635,3 +1635,151 @@ void main(){
   document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
   kick();
 })();
+
+// Preloader (Figma 3:70): avatar → the icon row with the name → the red logo, which flies into the
+// logo pill in the top-left corner while the site fades in. Whole intro ≤ 3 s, once per session.
+(() => {
+  const root = document.documentElement;
+  if (!root.classList.contains("is-preloading")) return;
+  const finish = () => {
+    root.classList.remove("is-preloading");
+    try { sessionStorage.setItem("preloader-done", "1"); } catch (error) { /* ignore */ }
+  };
+  const pill = document.querySelector(".logo-pill");
+  if (!pill || !Element.prototype.animate) { finish(); return; }
+
+  const base = new URL("./assets/", document.baseURI).href;
+  // Final layout of the row (Figma frame "61"), x is the left edge from the screen centre.
+  const ROW = [
+    { src: "avatar-orbit-02.webp", x: -322, w: 44, h: 44, cls: "preloader-avatar" },
+    { src: "avatar-orbit-01.webp", x: -268, w: 44, h: 44 },
+    { src: "avatar-orbit-03.webp", x: -214, w: 44, h: 44 },
+    { src: "avatar-orbit-04.webp", x: -162, w: 50, h: 50 },
+    { src: "avatar-orbit-05.webp", x: -101, w: 50, h: 39 },
+  ];
+  const NAME_X = -34;
+  const LOGO = 50;
+  const LOGO_GAP = 17;
+
+  const el = (tag, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; return n; };
+  const wrap = el("div", "preloader");
+  wrap.setAttribute("aria-hidden", "true");
+  const bg = el("div", "preloader-bg");
+  const stage = el("div", "preloader-stage");
+  const row = el("div", "preloader-row");
+  stage.append(row);
+  wrap.append(bg, stage);
+
+  const items = ROW.map((it) => {
+    const img = el("img", `preloader-item ${it.cls || ""}`);
+    img.src = base + it.src;
+    img.alt = "";
+    Object.assign(img.style, { left: `${it.x}px`, top: `${-it.h / 2}px`, width: `${it.w}px`, height: `${it.h}px`, opacity: 0 });
+    row.append(img);
+    return img;
+  });
+
+  const nameText = document.documentElement.lang === "en" ? "Tamirlan Azisov" : "Азисов Тамирлан";
+  const name = el("div", "preloader-name");
+  name.style.left = `${NAME_X}px`;
+  const letters = [...nameText].map((ch) => {
+    const s = el("span");
+    s.textContent = ch;
+    s.style.opacity = 0;
+    name.append(s);
+    return s;
+  });
+  row.append(name);
+
+  const logo = el("div", "preloader-logo");
+  const lbg = el("img", "pl-logo-bg"); lbg.src = base + "logotype-hover-bg.png"; lbg.alt = "";
+  const lmark = el("img", "pl-logo-mark"); lmark.src = base + "logotype.svg"; lmark.alt = "";
+  logo.append(lbg, lmark);
+  logo.style.opacity = 0;
+  wrap.append(logo);
+
+  document.body.append(wrap);
+  root.classList.remove("is-preloading");
+
+  const imgs = [...items, lbg, lmark];
+  const ready = Promise.race([
+    Promise.all([
+      ...imgs.map((i) => (i.decode ? i.decode().catch(() => {}) : null)),
+      document.fonts ? document.fonts.load(`400 30px ${getComputedStyle(name).fontFamily}`, nameText).catch(() => {}) : null,
+    ]),
+    new Promise((r) => setTimeout(r, 700)),
+  ]);
+
+  ready.then(() => {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const s = Math.min(1, (vw - 32) / 690);
+    stage.style.setProperty("--pl-scale", s.toFixed(4));
+    // The logo follows the name by 17 px; the finished row is centred, and until the logo joins
+    // it the row sits half that extra width to the right (as in the storyboard).
+    const nameW = name.getBoundingClientRect().width / s;
+    const LOGO_X = NAME_X + nameW + LOGO_GAP;
+    const rowLeft = ROW[0].x, rowRight = LOGO_X + LOGO;
+    const offset = -(rowLeft + rowRight) / 2;
+    stage.style.marginLeft = `${offset * s}px`;
+    const SHIFT = (LOGO_GAP + LOGO) / 2;
+    const cx = vw / 2 + offset * s, cy = vh / 2;
+
+    const E_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
+    const E_IO = "cubic-bezier(0.65, 0, 0.35, 1)";
+    // The first animation of a node holds its start frame ("both"); later ones only take over from their start ("forwards").
+    const anim = (node, frames, delay, duration, easing = E_OUT, fill = "both") =>
+      node.animate(frames, { delay, duration, easing, fill });
+    const blurIn = (from = "scale(0.4)") => [
+      { opacity: 0, filter: "blur(6px)", transform: from },
+      { opacity: 1, filter: "blur(0px)", transform: "none" },
+    ];
+
+    // 0.00–0.55 s: the avatar appears in the centre, small, then grows.
+    const avatar = items[0];
+    const toCentre = -22 - offset - (ROW[0].x + SHIFT);
+    anim(row, [{ transform: `translateX(${SHIFT}px)` }, { transform: `translateX(${SHIFT}px)` }], 0, 1);
+    anim(avatar, [
+      { opacity: 0, filter: "blur(6px)", transform: `translateX(${toCentre}px) scale(0.2)` },
+      { opacity: 1, filter: "blur(0px)", transform: `translateX(${toCentre}px) scale(0.45)`, offset: 0.45 },
+      { opacity: 1, filter: "blur(0px)", transform: `translateX(${toCentre}px) scale(1)` },
+    ], 0, 560);
+    // 0.50–1.05 s: it slides left while the other icons pop in one by one.
+    anim(avatar, [
+      { transform: `translateX(${toCentre}px)` },
+      { transform: "translateX(0px)" },
+    ], 480, 600, E_IO, "forwards");
+    items.slice(1).forEach((img, i) => anim(img, blurIn("translateX(-10px) scale(0.4)"), 700 + i * 80, 420));
+    // 0.90–1.50 s: the name softly appears letter by letter.
+    letters.forEach((l, i) => anim(l, [
+      { opacity: 0, filter: "blur(6px)", transform: "translateY(6px)" },
+      { opacity: 1, filter: "blur(0px)", transform: "none" },
+    ], 920 + i * 16, 420));
+
+    // 1.45–1.85 s: the row recentres and the logo joins at the right.
+    anim(row, [{ transform: `translateX(${SHIFT}px)` }, { transform: "translateX(0px)" }], 1450, 420, E_IO, "forwards");
+    const logoAt = (x, y, size) => `translate(${x}px, ${y}px) scale(${size / LOGO})`;
+    Object.assign(logo.style, { width: `${LOGO}px`, height: `${LOGO}px` });
+    const rowLogo = logoAt(cx + LOGO_X * s, cy - (LOGO / 2) * s, LOGO * s);
+    const midLogo = logoAt(vw / 2 - (LOGO / 2) * s, cy - (LOGO / 2) * s, LOGO * s);
+    anim(logo, [
+      { opacity: 0, filter: "blur(6px)", transform: `${rowLogo} scale(0.4)` },
+      { opacity: 1, filter: "blur(0px)", transform: rowLogo },
+    ], 1500, 420);
+
+    // 1.85–2.30 s: icons and name dissolve left to right, the logo moves to the centre.
+    const fadeOut = [{ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)" }];
+    [...items, name].forEach((n, i) => anim(n, fadeOut, 1850 + i * 45, 320, "ease-in", "forwards"));
+    anim(logo, [{ transform: rowLogo }, { transform: midLogo }], 2050, 420, E_IO, "forwards");
+
+    // 2.40–3.00 s: the logo flies into the pill in the corner, the site fades in under it.
+    const r = pill.getBoundingClientRect();
+    const end = logoAt(r.left, r.top, r.width);
+    anim(logo, [{ transform: midLogo }, { transform: end }], 2420, 520, E_IO, "forwards");
+    anim(bg, [{ opacity: 1 }, { opacity: 0 }], 2520, 420, "ease-out", "forwards");
+    // The real pill stays hidden until the flying logo lands on it, then they cross-fade.
+    anim(pill, [{ opacity: 0 }, { opacity: 1 }], 2820, 200, "ease-out");
+    const last = anim(logo, [{ opacity: 1 }, { opacity: 0 }], 2860, 160, "ease-out", "forwards");
+    const done = () => { wrap.remove(); pill.getAnimations().forEach((a) => a.cancel()); finish(); };
+    last.finished.then(done, done);
+  });
+})();

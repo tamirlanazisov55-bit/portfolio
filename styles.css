@@ -4822,3 +4822,77 @@ h2.cv-label,
 .cv-button:is(:hover, :focus-visible) .cv-button__core::before {
   opacity: 0;
 }
+
+/* ===================== Preloader (first visit in a session) ===================== */
+html.is-preloading body { overflow: hidden; }
+html.is-preloading::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: #fff;
+}
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.preloader-bg {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+}
+
+.preloader-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: scale(var(--pl-scale, 1));
+}
+
+.preloader-row { position: absolute; top: 0; left: 0; }
+
+.preloader-item {
+  position: absolute;
+  top: 0;
+  display: block;
+  object-fit: contain;
+  will-change: transform, opacity, filter;
+}
+
+.preloader-avatar { border-radius: 50%; object-fit: cover; }
+
+.preloader-name {
+  position: absolute;
+  top: 0;
+  display: flex;
+  color: #000;
+  font-family: var(--font-main);
+  font-size: 30px;
+  font-weight: var(--font-regular);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: pre;
+  transform: translateY(-52%);
+}
+
+.preloader-name span { display: inline-block; will-change: opacity, filter, transform; }
+
+.preloader-logo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+.preloader-logo img { position: absolute; display: block; max-width: none; }
+.preloader-logo .pl-logo-bg { inset: -3%; width: 106%; height: 106%; object-fit: cover; }
+.preloader-logo .pl-logo-mark { top: 9.5%; left: 9.5%; width: 81%; height: 81%; }
