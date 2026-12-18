@@ -1506,7 +1506,7 @@ void main(){
   float sm=atan(cm.y*R.x/R.y,cm.x)/TAU+.5;
   float ds=abs(fract(s-sm+.5)-.5);
   float y=p.y/R.y;
-  float t=uTime*(.06+.22*uHover)+uSeed;
+  float t=uTime+uSeed;
   float w=fbm(vec2(s*4.+t*1.3,t*.7))*.55;
   float v=s*2.+t+w+y*.3;
   v+=uHover*.18*exp(-ds*ds*60.);
@@ -1537,7 +1537,7 @@ void main(){
     if (fine) b.addEventListener("mouseenter", () => play(b));
     if (!gl) return;
     const it = { el: b, c: b._chrome, x: b._chrome.getContext("2d"), seed: i * 3.1, hover: 0, th: 0,
-      mx: 0.5, my: 0.5, tmx: 0.5, tmy: 0.5, click: 99, vis: true };
+      mx: 0.5, my: 0.5, tmx: 0.5, tmy: 0.5, click: 99, vis: true, phase: 0 };
     b.addEventListener("pointerenter", () => { it.th = 1; kick(); });
     b.addEventListener("pointerleave", () => { it.th = 0; it.tmx = 0.5; it.tmy = 0.5; kick(); });
     b.addEventListener("pointermove", (e) => {
@@ -1607,11 +1607,14 @@ void main(){
     if (now - last >= 33) {
       last = now;
       for (const it of items) {
-        it.hover += (it.th - it.hover) * 0.14;
-        it.mx += (it.tmx - it.mx) * 0.18;
-        it.my += (it.tmy - it.my) * 0.18;
-        if (it.click < 5) it.click += 0.033;
-        if (it.vis && it.el.offsetParent !== null) { draw(it, now / 1000); any = true; }
+        it.hover += (it.th - it.hover) * 0.06;
+        it.mx += (it.tmx - it.mx) * 0.08;
+        it.my += (it.tmy - it.my) * 0.08;
+        // Phase accumulates, so a faster flow on hover never jumps the pattern.
+        it.phase += Math.min(0.1, ((now - it.lastT) || 0) / 1000) * (0.06 + 0.07 * it.hover);
+        it.lastT = now;
+        if (it.click < 5) it.click += 0.022;
+        if (it.vis && it.el.offsetParent !== null) { draw(it, it.phase); any = true; }
       }
     } else any = true;
     if (reduce) { running = false; return; }
