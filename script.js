@@ -1733,21 +1733,22 @@ void main(){
     // One chain: every link appears right after the previous one, and the row glides
     // so that whatever is already visible stays centred.
     const steps = []; // [time, right edge of the visible row]
-    const IN = 620;
-    const enter = (node, t, from = "translateX(-14px) scale(0.5)") => anim(node, [
-      { opacity: 0, filter: "blur(8px)", transform: from },
-      { opacity: 1, filter: "blur(0px)", transform: "none" },
-    ], t, IN);
 
-    enter(items[0], 0, "scale(0.3)");
-    steps.push([0, ROW[0].x + ROW[0].w]);
-    let t = 420;
-    items.slice(1).forEach((img, i) => {
-      enter(img, t);
-      steps.push([t, ROW[i + 1].x + ROW[i + 1].w]);
-      t += 240;
+    // Icons: one Dock-like wave — each grows from small past its size and settles,
+    // the next starts while the previous is still growing.
+    const dock = (node, at, peak = 1.38) => anim(node, [
+      { opacity: 0, filter: "blur(6px)", transform: "scale(0.2)" },
+      { opacity: 1, filter: "blur(0px)", transform: `scale(${peak})`, offset: 0.5, easing: "cubic-bezier(0.33, 0, 0.2, 1)" },
+      { opacity: 1, filter: "blur(0px)", transform: "scale(1)" },
+    ], at, 760, "cubic-bezier(0.3, 0.7, 0.4, 1)");
+    let t = 0;
+    items.forEach((img, i) => {
+      img.style.transformOrigin = "50% 70%";
+      dock(img, t, 1.25 + i * 0.05);
+      steps.push([t, ROW[i].x + ROW[i].w]);
+      t += 95;
     });
-    t += 40;
+    t += 230;
     letters.forEach((l, i) => {
       anim(l, [
         { opacity: 0, filter: "blur(6px)", transform: "translate(-6px, 4px)" },
@@ -1757,7 +1758,7 @@ void main(){
       t += 34;
     });
     t += 160;
-    enter(logo, t, "translateX(-14px) scale(0.4)");
+    dock(logo, t, 1.3);
     steps.push([t, rowRight]);
     const LOGO_IN = t;
 
