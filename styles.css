@@ -4807,14 +4807,14 @@ h2.cv-label,
 }
 
 
-/* Accent button: soft top sheen over the dark core (Figma: #FFF 50% at 0% → #000 0% at 67%); it fades out on hover. */
+/* Accent button: soft top sheen over the dark core (Figma: #FFF 35% at 0% → #000 0% at 67%); it fades out on hover. */
 .cv-button .cv-button__core::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(180deg, rgb(255 255 255 / 50%) 0%, rgb(0 0 0 / 0%) 67%);
+  background: linear-gradient(180deg, rgb(255 255 255 / 35%) 0%, rgb(0 0 0 / 0%) 67%);
   pointer-events: none;
   transition: opacity 0.6s ease;
 }
