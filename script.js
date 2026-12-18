@@ -1509,7 +1509,7 @@ void main(){
   float t=uTime+uSeed;
   float w=fbm(vec2(s*4.+t*1.3,t*.7))*.55;
   float v=s*2.+t+w+y*.3;
-  v+=uHover*.18*exp(-ds*ds*60.);
+  v+=uHover*.14*exp(-ds*ds*45.);
   float r=uClick*.55;
   v+=.12*sin((ds-r)*70.)*exp(-uClick*2.2)*exp(-abs(ds-r)*14.);
   float b=smoothstep(.0,1.,.5+.5*cos(TAU*v));
@@ -1517,7 +1517,7 @@ void main(){
   col+=.55*pow(.5+.5*cos(TAU*(v*2.+.27)),22.);
   col*=.78+.32*y;
   col+=.045*vec3(cos(TAU*v),cos(TAU*v+2.1),cos(TAU*v+4.2));
-  col+=uHover*.45*exp(-ds*ds*180.)*(.6+.4*y);
+  col+=uHover*.32*exp(-ds*ds*120.)*(.6+.4*y);
   gl_FragColor=vec4(clamp(col,0.,1.),1.);
 }`;
   const glc = document.createElement("canvas");
@@ -1598,25 +1598,23 @@ void main(){
   }
 
   let running = false;
-  let last = 0;
   let prev = performance.now();
   const loop = (now) => {
     const dt = Math.min(0.1, (now - prev) / 1000);
     prev = now;
     let any = false;
-    if (now - last >= 33) {
-      last = now;
-      for (const it of items) {
-        it.hover += (it.th - it.hover) * 0.06;
-        it.mx += (it.tmx - it.mx) * 0.08;
-        it.my += (it.tmy - it.my) * 0.08;
-        // Phase accumulates, so a faster flow on hover never jumps the pattern.
-        it.phase += Math.min(0.1, ((now - it.lastT) || 0) / 1000) * (0.06 + 0.07 * it.hover);
-        it.lastT = now;
-        if (it.click < 5) it.click += 0.022;
-        if (it.vis && it.el.offsetParent !== null) { draw(it, it.phase); any = true; }
-      }
-    } else any = true;
+    // Frame-rate independent easing: hover fades in/out over ~0.9 s, the hotspot trails the cursor.
+    const kh = 1 - Math.exp(-dt / 0.9);
+    const km = 1 - Math.exp(-dt / 0.55);
+    for (const it of items) {
+      it.hover += (it.th - it.hover) * kh;
+      it.mx += (it.tmx - it.mx) * km;
+      it.my += (it.tmy - it.my) * km;
+      // Phase accumulates, so a faster flow on hover never jumps the pattern.
+      it.phase += dt * (0.06 + 0.045 * it.hover);
+      if (it.click < 5) it.click += dt * 0.6;
+      if (it.vis && it.el.offsetParent !== null) { draw(it, it.phase); any = true; }
+    }
     if (reduce) { running = false; return; }
     if (any && !document.hidden) requestAnimationFrame(loop);
     else running = false;
