@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 // Ресурсы, которые подключаются в HTML.
-const ASSETS = ["styles.css", "icons.js", "sound.js", "cases.js", "cases-data.js", "script.js", "assets/cv/tamirlan-azisov-cv-ru.pdf", "assets/cv/tamirlan-azisov-cv-en.pdf"];
+const ASSETS = ["scale.js", "styles.css", "icons.js", "sound.js", "cases.js", "cases-data.js", "script.js", "assets/cv/tamirlan-azisov-cv-ru.pdf", "assets/cv/tamirlan-azisov-cv-en.pdf"];
 
 function hashOf(file) {
   const buf = fs.readFileSync(path.join(ROOT, file));
