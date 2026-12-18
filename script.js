@@ -1508,7 +1508,7 @@ void main(){
   float t=uTime+uSeed;
   float w=fbm(vec2(s*4.+t*.8,t*.45))*.55;
   float v=s*2.+t+w+y*.3;
-  v+=uHover*.14*exp(-ds*ds*45.);
+  v+=uHover*.21*exp(-ds*ds*45.);
   float r=uClick*.55;
   v+=.12*sin((ds-r)*70.)*exp(-uClick*2.2)*exp(-abs(ds-r)*14.);
   float b=smoothstep(.0,1.,.5+.5*cos(TAU*v));
@@ -1516,7 +1516,7 @@ void main(){
   col+=.55*pow(.5+.5*cos(TAU*(v*2.+.27)),22.);
   col*=.78+.32*y;
   col+=.045*vec3(cos(TAU*v),cos(TAU*v+2.1),cos(TAU*v+4.2));
-  col+=uHover*.32*exp(-ds*ds*120.)*(.6+.4*y);
+  col+=uHover*.48*exp(-ds*ds*120.)*(.6+.4*y);
   gl_FragColor=vec4(clamp(col,0.,1.),1.);
 }`;
   const glc = document.createElement("canvas");
@@ -1614,7 +1614,7 @@ void main(){
       const da = ((it.tang - it.ang + 1.5) % 1) - 0.5;
       it.ang = (it.ang + da * km + 1) % 1;
       // Phase accumulates, so a faster flow on hover never jumps the pattern.
-      if (!reduce) it.phase += dt * (0.022 + 0.012 * it.hover);
+      if (!reduce) it.phase += dt * (0.022 + 0.018 * it.hover);
       if (it.click < 5) it.click += dt * 0.6;
       const settling = Math.abs(it.th - it.hover) > 0.002 || Math.abs(((it.tang - it.ang + 1.5) % 1) - 0.5) > 0.001 || it.click < 1.5;
       if (it.vis && it.el.offsetParent !== null) {

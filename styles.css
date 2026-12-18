@@ -4719,7 +4719,6 @@ h2.cv-label,
 
 .cv-button:not(:disabled):is(:hover, :focus-visible) {
   color: #fff;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 14%);
 }
 
 .cv-button:not(:disabled):active {
