@@ -1680,8 +1680,8 @@ void main(){
 
 
   const logo = el("div", "preloader-logo");
-  const lbg = el("img", "pl-logo-bg"); lbg.src = base + "logotype-hover-bg.png"; lbg.alt = "";
-  const lmark = el("img", "pl-logo-mark"); lmark.src = base + "logotype.svg"; lmark.alt = "";
+  const lbg = el("img", "pl-logo-bg"); lbg.src = base + "logo-badge-black.svg"; lbg.alt = "";
+  const lmark = el("img", "pl-logo-mark"); lmark.src = base + "logo-mark.svg"; lmark.alt = "";
   logo.append(lbg, lmark);
   logo.style.opacity = 0;
   wrap.append(logo);
