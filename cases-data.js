@@ -25,7 +25,7 @@ window.CASES = [
     hover: "max_1200_webp/5efce3260547895.6b314c1bf3545.jpg",
     title: "Yol",
     year: "2026",
-    cover: "max_1200_webp/125016260547895.6b314c1befdf6.png",
+    cover: "max_1200_webp/739241260547895.6b314c1c00ec9.png",
     subtitle: { ru: "Айдентика подкаста", en: "Podcast Brand Identity" },
     tags: { ru: ["Айдентика", "Логотип", "Моушн", "Мерч"], en: ["Identity", "Logo", "Motion", "Merch"] },
     role: { ru: "Автор проекта", en: "Solo project" },
