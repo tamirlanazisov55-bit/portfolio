@@ -69,7 +69,9 @@
     const wrap = el("div", "case-media-video");
     wrap.style.aspectRatio = ratio;
     const iframe = el("iframe", "", {
-      src: `https://player.vimeo.com/video/${id}?background=1&autoplay=1&loop=1&muted=1&dnt=1`,
+      src: item.startsWith("ccv:")
+        ? `https://www-ccv.adobe.io/v1/player/ccv/${id}/embed?api_key=behance1&bgcolor=%23ffffff&background=true`
+        : `https://player.vimeo.com/video/${id}?background=1&autoplay=1&loop=1&muted=1&dnt=1`,
       allow: "autoplay; fullscreen; picture-in-picture",
       loading: "lazy",
       title: "Video",
@@ -156,7 +158,7 @@
       return row;
     }
     if (isVideoFile(item)) return mediaFile(item);
-    if (item.startsWith("v:")) return mediaVideo(item);
+    if (item.startsWith("v:") || item.startsWith("ccv:")) return mediaVideo(item);
     return mediaImage(item, { eager: index < 2, alt: index === 0 ? title : "" });
   }
 
