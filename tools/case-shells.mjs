@@ -21,9 +21,10 @@ function media(value, index = 0) {
     return `<section class="${cls}">${value.items.map((entry, i) => value.type === 'grid' ? `<a class="case-grid-item" href="${esc(src(entry))}">${image(entry)}</a>` : media(entry, i)).join('')}</section>`;
   }
   if (/\.mp4$/i.test(value)) return `<video class="case-media-file" controls muted loop playsinline preload="none" poster="${esc(src(value.replace(/\.mp4$/i, '.jpg')))}" src="${esc(src(value))}"></video>`;
-  if (value.startsWith('v:')) {
+  if (value.startsWith('v:') || value.startsWith('ccv:')) {
     const [, id, ratio = '1.778'] = value.split(':');
-    return `<div class="case-media-video" style="aspect-ratio:${esc(ratio)}"><iframe src="https://player.vimeo.com/video/${esc(id)}?background=1&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;dnt=1" title="Video" loading="lazy" allow="autoplay; fullscreen; picture-in-picture"></iframe></div>`;
+    const player = value.startsWith('ccv:') ? `https://www-ccv.adobe.io/v1/player/ccv/${esc(id)}/embed?api_key=behance1&amp;bgcolor=%23ffffff&amp;background=true` : `https://player.vimeo.com/video/${esc(id)}?background=1&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;dnt=1`;
+    return `<div class="case-media-video" style="aspect-ratio:${esc(ratio)}"><iframe src="${player}" title="Video" loading="lazy" allow="autoplay; fullscreen; picture-in-picture"></iframe></div>`;
   }
   return image(value, index < 2);
 }
