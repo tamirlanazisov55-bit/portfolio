@@ -311,6 +311,7 @@ const copy = {
     "about.contacts.title": "Контакты",
     "about.contacts.linkedin": "Linkedin",
     "footer.title": "Есть проект или вопрос?",
+    "footer.touch": "Связаться",
     "footer.telegram": "Написать в Telegram",
   },
   en: {
@@ -332,6 +333,7 @@ const copy = {
     "about.contacts.title": "Contacts",
     "about.contacts.linkedin": "LinkedIn",
     "footer.title": "Do you have a project or question?",
+    "footer.touch": "Get in touch",
     "footer.telegram": "Write on Telegram",
   },
 };
@@ -1783,4 +1785,43 @@ void main(){
     // Keep the real pill hidden while the logo is on its way.
     anim(pill, [{ opacity: 0 }, { opacity: 0 }], 0, FLY + FLY_D - 80, "linear");
   });
+})();
+
+// Bottom bar: near the footer the location and clock give way to social links; the speaker stays.
+(() => {
+  const meta = document.querySelector(".meta");
+  const footer = document.querySelector(".footer-screen");
+  if (!meta || !footer) return;
+  const SOCIALS = [
+    ["Telegram", "https://t.me/p1ca_at"],
+    ["Behance", "https://www.behance.net/tamirlanaz4ceb"],
+  ];
+  const info = document.createElement("span");
+  info.className = "meta-info";
+  [...meta.childNodes].filter((node) => !(node.nodeType === 1 && node.classList.contains("sound-toggle"))).forEach((node) => info.append(node));
+  const social = document.createElement("span");
+  social.className = "meta-social";
+  social.setAttribute("aria-hidden", "true");
+  SOCIALS.forEach(([label, href], index) => {
+    const link = document.createElement("a");
+    link.href = href;
+    link.textContent = label;
+    link.target = href.startsWith("mailto:") ? "" : "_blank";
+    link.rel = "noopener";
+    link.tabIndex = -1;
+    link.style.setProperty("--i", index);
+    social.append(link);
+  });
+  const swap = document.createElement("span");
+  swap.className = "meta-swap";
+  swap.append(info, social);
+  meta.prepend(swap);
+  const set = (on) => {
+    meta.classList.toggle("is-social", on);
+    social.setAttribute("aria-hidden", on ? "false" : "true");
+    info.setAttribute("aria-hidden", on ? "true" : "false");
+    social.querySelectorAll("a").forEach((link) => { link.tabIndex = on ? 0 : -1; });
+  };
+  if (!("IntersectionObserver" in window)) return;
+  new IntersectionObserver((entries) => entries.forEach((entry) => set(entry.isIntersecting)), { threshold: 0.35 }).observe(footer);
 })();

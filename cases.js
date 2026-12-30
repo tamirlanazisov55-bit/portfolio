@@ -368,6 +368,25 @@
           video.play().catch(() => {});
         });
         card.addEventListener("pointerleave", () => video.pause());
+      } else if (item.hover && item.hover.startsWith("ccv:")) {
+        // Adobe (Behance) video: loaded on the first hover, the poster shows until it plays.
+        media.classList.add("has-hover");
+        const [, id] = item.hover.split(":");
+        const layer = el("div", "project-card-hover project-card-hover-embed", { "aria-hidden": "true" });
+        if (item.hoverPoster) layer.append(el("img", "", { src: resolveSrc(item.hoverPoster), alt: "", loading: "lazy", decoding: "async" }));
+        if (item.hoverZoom) layer.style.setProperty("--hover-zoom", item.hoverZoom);
+        media.append(layer);
+        card.addEventListener("pointerenter", () => {
+          if (layer.querySelector("iframe")) return;
+          const frame = el("iframe", "", {
+            src: `https://www-ccv.adobe.io/v1/player/ccv/${id}/embed?api_key=behance1&bgcolor=%23000000&background=true`,
+            allow: "autoplay",
+            tabindex: "-1",
+            title: "",
+          });
+          frame.addEventListener("load", () => setTimeout(() => frame.classList.add("is-ready"), 700), { once: true });
+          layer.append(frame);
+        });
       } else if (item.hover) {
         media.classList.add("has-hover");
         media.append(el("img", "project-card-hover", { src: resolveSrc(item.hover), alt: "", loading: "lazy", decoding: "async", "aria-hidden": "true" }));

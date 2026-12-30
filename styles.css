@@ -4913,3 +4913,77 @@ html.is-preloading::after {
 .logo-pill .logo-mark { position: absolute; inset: 0; width: 100%; height: 100%; flex: none; }
 .preloader-logo .pl-logo-bg { inset: 0; width: 100%; height: 100%; }
 .preloader-logo .pl-logo-mark { top: 0; left: 0; width: 100%; height: 100%; }
+
+/* Project cards: square corners */
+.project-card { --card-radius: 0px; }
+
+/* Card hover: Behance video */
+.project-card-hover-embed { overflow: hidden; background: #000; pointer-events: none; }
+.project-card-hover-embed img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.project-card-hover-embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transform: scale(var(--hover-zoom, 1));
+  transition: opacity 400ms ease;
+}
+.project-card-hover-embed iframe.is-ready { opacity: 1; }
+
+/* Footer (Figma 147:1157): "Get in touch" with the site arrow */
+.footer-touch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36em;
+  color: #000;
+  font-family: var(--font-main);
+  font-size: calc(60px * var(--display-scale));
+  font-weight: var(--font-medium);
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.footer-touch-arrow { --icon-size: 0.62em; transition: transform 420ms var(--ease-in-out-quart); }
+.footer-touch:hover .footer-touch-arrow,
+.footer-touch:focus-visible .footer-touch-arrow { transform: translateX(0.16em); }
+@media (max-width: 760px) {
+  .footer-touch { font-size: 40px; }
+}
+
+/* Bottom bar: location/clock ↔ socials */
+.meta-swap { display: grid; justify-items: center; }
+.meta-info, .meta-social { grid-area: 1 / 1; display: flex; align-items: center; gap: inherit; }
+.meta-swap { gap: inherit; }
+.meta-info { gap: var(--spacing-gap-xl); transition: opacity 360ms ease, filter 360ms ease, transform 360ms var(--ease-in-out-quart); }
+.meta-social { gap: calc(var(--spacing-gap-xl) * 0.6); pointer-events: none; }
+.meta-social a {
+  color: inherit;
+  text-decoration: none;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(6px);
+  transition: opacity 360ms ease, filter 360ms ease, transform 420ms var(--ease-in-out-quart), color 200ms ease;
+  transition-delay: 0ms;
+}
+.meta-social a:hover { color: var(--ink-heading, #000); }
+.meta.is-social .meta-info { opacity: 0; filter: blur(6px); transform: translateY(-6px); pointer-events: none; }
+.meta.is-social .meta-social { pointer-events: auto; }
+.meta.is-social .meta-social a { opacity: 1; filter: blur(0); transform: none; transition-delay: calc(120ms + var(--i) * 60ms); }
+@media (prefers-reduced-motion: reduce) {
+  .meta-info, .meta-social a { transition-duration: 1ms; transition-delay: 0ms; }
+}
+
+/* Red (hover) state: a whiter mark fades in with the red badge */
+.logo-pill .logo-mark-light { opacity: 0; }
+.logo-pill:hover .logo-mark-light,
+.logo-pill.is-hovered .logo-mark-light,
+.logo-pill:focus-visible .logo-mark-light {
+  animation: logo-hover-wobble 560ms var(--ease-in-out-quart) both, logo-mark-light-in 560ms var(--ease-in-out-quart) both;
+}
+@keyframes logo-mark-light-in {
+  0%, 44% { opacity: 0; }
+  56%, 100% { opacity: 1; }
+}
