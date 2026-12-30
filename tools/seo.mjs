@@ -156,6 +156,19 @@ inject(
 );
 urls.push({ loc: `${SITE}/about`, priority: "0.8" });
 
+// --- Playground ---
+inject(
+  "playground.html",
+  seoBlock({
+    title: "Playground — Тамирлан Азисов",
+    description: "Playground: AI-фильмы, кадры и иконки — эксперименты и личные проекты Тамирлана Азисова.",
+    url: `${SITE}/playground`,
+    image: OG_DEFAULT,
+    imageAlt: BRAND,
+  })
+);
+urls.push({ loc: `${SITE}/playground`, priority: "0.7" });
+
 // --- Редиректы-заглушки: пусть не индексируются ---
 for (const [file, url] of [
   ["projects.html", `${SITE}/projects`],
