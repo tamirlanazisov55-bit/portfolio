@@ -1793,7 +1793,9 @@ void main(){
   const footer = document.querySelector(".footer-screen");
   if (!meta || !footer) return;
   const SOCIALS = [
+    ["Email", "mailto:tamirlanazisov55@gmail.com"],
     ["Telegram", "https://t.me/p1ca_at"],
+    ["LinkedIn", "https://www.linkedin.com/in/tamirlan-azisov"],
     ["Behance", "https://www.behance.net/tamirlanaz4ceb"],
   ];
   const info = document.createElement("span");
@@ -1806,7 +1808,7 @@ void main(){
     const link = document.createElement("a");
     link.href = href;
     link.textContent = label;
-    link.target = href.startsWith("mailto:") ? "" : "_blank";
+    if (!href.startsWith("mailto:")) link.target = "_blank";
     link.rel = "noopener";
     link.tabIndex = -1;
     link.style.setProperty("--i", index);
