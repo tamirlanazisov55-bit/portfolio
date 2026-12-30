@@ -296,6 +296,7 @@ const copy = {
     "nav.about": "Обо мне",
     "nav.projects": "Проекты",
     "nav.malbert": "Холст",
+    "nav.playground": "Playground",
     "nav.contact": "Связь со мной",
     "hero.name": "Азисов Тамирлан",
     "about.hello.title": "Привет",
@@ -318,6 +319,7 @@ const copy = {
     "nav.about": "About",
     "nav.projects": "Projects",
     "nav.malbert": "Canvas",
+    "nav.playground": "Playground",
     "nav.contact": "Contacts",
     "hero.name": "Azisov Tamirlan",
     "about.hello.title": "Hello",
@@ -750,14 +752,15 @@ function getHomeSectionHref() {
     const rect = section.getBoundingClientRect();
     return rect.top <= line && rect.bottom > line;
   });
-  return current ? (current.id === "contact" ? "./#contact" : "./#projects") : "";
+  return current && current.id === "projects" ? "./#projects" : "";
 }
 
 function getRouteActiveHref() {
   const sectionHref = getHomeSectionHref();
-  if (isHomePage || sectionHref === "./#contact") return sectionHref;
+  if (isHomePage) return sectionHref;
   const route = document.body.dataset.route;
-  if (route === "projects" || route === "canvas") return "./#projects";
+  if (route === "projects") return "./#projects";
+  if (route === "canvas" || route === "playground") return "./playground";
   if (route === "about" || route === "cv") return "./about";
   return "";
 }

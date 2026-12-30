@@ -494,7 +494,7 @@
     const position = group.indexOf(item);
     const prevItem = group[(position - 1 + group.length) % group.length];
     const nextItem = group[(position + 1) % group.length];
-    const backHref = inProjects ? "./#projects" : "./#canvas";
+    const backHref = inProjects ? "./#projects" : "./playground";
 
     const controls = el("div", "case-controls");
     const prevLink = el("a", "pill case-control", { href: `./cases/${prevItem.slug}`, "aria-label": "Предыдущий проект" });
