@@ -5062,3 +5062,12 @@ html.is-preloading::after {
 
 /* Card hover chips are off for now */
 .project-card .project-card-tags { display: none !important; }
+
+/* Footer: no image trail; "Связаться" centred between the grid and the socials bar */
+.footer-artifacts { display: none !important; }
+.footer-touch { font-size: 60px; }
+.footer-message { top: calc(117px * var(--display-scale)); }
+@media (max-width: 760px) {
+  .footer-touch { font-size: 40px; }
+  .footer-message { top: 94px; }
+}

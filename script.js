@@ -1418,7 +1418,7 @@ function createFooterArtifact(event) {
 }
 
 if (footerScreen && footerArtifactsLayer) {
-  footerScreen.addEventListener("pointermove", createFooterArtifact);
+  // footerScreen.addEventListener("pointermove", createFooterArtifact); // image trail is off for now
 }
 
 // Hero logo marquee width follows the nav pill
