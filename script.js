@@ -296,7 +296,7 @@ const copy = {
     "nav.about": "Обо мне",
     "nav.projects": "Проекты",
     "nav.malbert": "Холст",
-    "nav.playground": "Playground",
+    "nav.playground": "Песочница",
     "nav.contact": "Связь со мной",
     "hero.name": "Азисов Тамирлан",
     "about.hello.title": "Привет",

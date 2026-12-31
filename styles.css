@@ -5053,3 +5053,12 @@ html.is-preloading::after {
   .playground-grid { --pg-cols: 2; --pg-gap-x: 8px; --pg-gap-y: 8px; }
   .playground-grid[data-layout="airy"] { --pg-cols: 2; --pg-gap-x: 32px; --pg-gap-y: 48px; padding: 24px 16px 0; }
 }
+
+/* Footer: compact band as in the mockup (Figma 147:1157), not a full screen */
+.footer-screen { min-height: calc(284px * var(--display-scale)); scroll-snap-align: none; }
+@media (max-width: 760px) {
+  .footer-screen { min-height: 240px; }
+}
+
+/* Card hover chips are off for now */
+.project-card .project-card-tags { display: none !important; }
