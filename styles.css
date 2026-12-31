@@ -5071,3 +5071,10 @@ html.is-preloading::after {
   .footer-touch { font-size: 40px; }
   .footer-message { top: 94px; }
 }
+/* Footer size after repponen.com: a compact band */
+.footer-screen { min-height: calc(254px * var(--display-scale)); }
+.footer-message { top: calc(102px * var(--display-scale)); }
+@media (max-width: 760px) {
+  .footer-screen { min-height: 240px; }
+  .footer-message { top: 94px; }
+}
