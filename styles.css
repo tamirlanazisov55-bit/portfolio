@@ -5085,3 +5085,10 @@ html.is-preloading::after {
   .footer-screen { min-height: 312px; }
   .footer-message { top: 130px; }
 }
+/* Footer +20% */
+.footer-screen { min-height: calc(396px * var(--display-scale)); }
+.footer-message { top: calc(173px * var(--display-scale)); }
+@media (max-width: 760px) {
+  .footer-screen { min-height: 374px; }
+  .footer-message { top: 161px; }
+}
