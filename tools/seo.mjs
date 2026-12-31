@@ -160,8 +160,8 @@ urls.push({ loc: `${SITE}/about`, priority: "0.8" });
 inject(
   "playground.html",
   seoBlock({
-    title: "Playground — Тамирлан Азисов",
-    description: "Playground: AI-фильмы, кадры и иконки — эксперименты и личные проекты Тамирлана Азисова.",
+    title: "Песочница — Тамирлан Азисов",
+    description: "Песочница: AI-фильмы и кадры — эксперименты и личные проекты Тамирлана Азисова.",
     url: `${SITE}/playground`,
     image: OG_DEFAULT,
     imageAlt: BRAND,
